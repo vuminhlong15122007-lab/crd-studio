@@ -21,7 +21,7 @@
   <p id="cloud-status" role="status" aria-live="polite" hidden></p>
   <form id="cloud-auth" class="cloud-form" hidden>
    <p id="cloud-auth-help" class="cloud-secondary">Đăng nhập để mở và chỉnh sửa sơ đồ trên nhiều thiết bị.</p>
-   <label>Email <input type="email" id="cloud-email" autocomplete="username" maxlength="254" required></label>
+   <label>Tên đăng nhập <input type="text" id="cloud-username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" required></label>
    <label>Mật khẩu <input type="password" id="cloud-password" autocomplete="current-password" required></label>
    <div class="cloud-actions">
     <button id="cloud-auth-submit" class="cloud-primary" type="submit">Đăng nhập</button>
@@ -104,12 +104,12 @@
   for (const id of views) find(id).hidden = id !== view
   const identity = find('identity')
   identity.hidden = !account
-  identity.textContent = account?.email || ''
+  identity.textContent = account?.username || ''
  }
  function updateAuth() {
   find('heading').textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập'
   find('auth-help').textContent = registering
-   ? 'Dùng một tài khoản để mở dự án trên nhiều thiết bị.'
+   ? 'Dùng 3–32 ký tự a–z, 0–9, dấu - hoặc _. Mật khẩu từ 8 ký tự. Hãy lưu mật khẩu vì chưa có cách khôi phục qua email.'
    : 'Đăng nhập để mở và chỉnh sửa sơ đồ trên nhiều thiết bị.'
   find('auth-submit').textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập'
   find('auth-mode').textContent = registering ? 'Đã có tài khoản' : 'Tạo tài khoản'
@@ -135,7 +135,7 @@
    if ([401, '401', 'AUTH', 'UNAUTHENTICATED'].includes(error?.code)) {
     clearAccount()
     updateAuth()
-    focus = find('email')
+    focus = find('username')
    }
    displayStatus(error?.code === 'CONFLICT'
     ? 'Dự án đã thay đổi trên thiết bị khác. Mở bản mới nhất từ danh sách hoặc lưu sơ đồ đang chỉnh thành bản sao.'
@@ -151,7 +151,7 @@
   active = null
   projects = []
   selectedForDeletion = null
-  find('email').value = ''
+  find('username').value = ''
   find('password').value = ''
   find('name').value = ''
   find('active-name').textContent = ''
@@ -235,7 +235,7 @@
    if (!account) {
     updateAuth()
     displayStatus()
-    return find('email')
+    return find('username')
    }
    renderProjects()
    await loadProjects()
@@ -324,16 +324,16 @@
   registering = !registering
   displayStatus()
   updateAuth()
-  find('email').focus()
+  find('username').focus()
  })
  find('auth').addEventListener('submit', async event => {
   event.preventDefault()
-  const email = find('email').value.trim()
+  const username = find('username').value.trim()
   const password = find('password').value
   const create = registering
   await run(async () => {
    try {
-    account = create ? await cloud.signup(email, password) : await cloud.login(email, password)
+    account = create ? await cloud.signup(username, password) : await cloud.login(username, password)
    } finally {
     find('password').value = ''
    }
@@ -341,7 +341,7 @@
    if (!account) {
     registering = false
     updateAuth()
-    displayStatus('Mở email để xác nhận tài khoản rồi đăng nhập.', 'success')
+    displayStatus('Chưa thể đăng nhập. Hãy thử lại sau.', 'error')
     return find('password')
    }
    renderProjects()
@@ -351,11 +351,12 @@
   }, create ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…')
  })
  find('signout').addEventListener('click', () => run(async () => {
+  if(editor.cloudDocument&&!editor.replace('diagram "Sơ đồ mới" {\n  characters {\n  }\n  organizations {\n  }\n  relationships {\n  }\n}\n',false))return find('signout')
   await cloud.logout()
   clearAccount()
   updateAuth()
   displayStatus('Đã đăng xuất.', 'success')
-  return find('email')
+  return find('username')
  }, 'Đang đăng xuất…'))
  find('refresh').addEventListener('click', () => run(async () => {
   await loadProjects()
@@ -405,5 +406,5 @@
   openPanel()
  }, true)
  updateTrigger()
- if (cloud) readSession().catch(() => {})
+ readSession().catch(() => {})
 })()

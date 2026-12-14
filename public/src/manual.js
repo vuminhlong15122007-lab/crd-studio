@@ -12,7 +12,8 @@ const namespace='http://www.w3.org/2000/svg'
 const diagram=()=>canvas.querySelector('svg > g[transform]')
 const groups=()=>[...diagram()?.children||[]].filter(el=>el.hasAttribute('data-edge-id')&&!el.hasAttribute('data-node-id'))
 const key=title=>'crd-manual-routes-v1:'+title
-const sessions=new Map()
+const sessions=new Map(),privateRoutes=new Map()
+window.addEventListener('crd:document',()=>privateRoutes.clear())
 const grid=8
 const stub=16
 let selected=-1, overlay, drag, restoreMove, hideNotice, switching=false
@@ -93,6 +94,7 @@ move.addEventListener('click',()=>{
 })
 const samePoint=(a,b)=>a?.[0]===b?.[0]&&a?.[1]===b?.[1]
 function memory(title){
+ if(api.cloudDocument){if(!privateRoutes.has(title))privateRoutes.set(title,new Map());return privateRoutes.get(title)}
  if(sessions.has(title))return sessions.get(title)
  let entries
  try{entries=JSON.parse(localStorage.getItem(key(title))||'[]')}catch{}
@@ -101,6 +103,7 @@ function memory(title){
  return store
 }
 function save(title,store){
+ if(api.cloudDocument)return
  try{localStorage.setItem(key(title),JSON.stringify([...store]))}
  catch{message('Vị trí dây được giữ trong phiên này.')}
 }
@@ -450,7 +453,7 @@ window.CRDManual={restore,
    const record=entry?.[1]
    if(typeof entry?.[0]==='string'&&validPoints(record?.points)&&validPoints(record.basePoints)&&validMarks(record.marks)&&validMarks(record.baseMarks)&&record.marks.length===record.baseMarks.length)store.set(entry[0],record)
   }
-  sessions.set(title,store);save(title,store)
+  if(api.cloudDocument){privateRoutes.clear();privateRoutes.set(title,store)}else{sessions.set(title,store);save(title,store)}
  }
 }
 })()

@@ -808,7 +808,8 @@ document.addEventListener('drop',e=>{
  if(files.length!==1||!files[0].name.toLowerCase().endsWith('.crd'))return notifyMove('Hãy thả một tệp .crd.')
  openDiagram(files[0])
 })
-let importedLayout=null
+let importedLayout=null,cloudDocument=false
+window.addEventListener('crd:document',()=>{cloudDocument=false;importedLayout=null})
 let autoDiagram,positions=new Map(),positionKey,drag,noticeTimer,pendingEdit
 const positionHistory=[]
 function notifyMove(text){
@@ -824,7 +825,7 @@ function positionControls(){
 function initializePositions(result,source){
  stopDrag();$('move-notice').hidden=true
  const edited=pendingEdit?.source===source
- const previous=edited?positions:null
+ const previous=edited||cloudDocument&&!importedLayout?positions:null
  pendingEdit=null
  autoDiagram=result;positionHistory.length=0;positions=new Map()
  let hash=2166136261
@@ -833,19 +834,19 @@ function initializePositions(result,source){
  try{
   const imported=importedLayout?.source===source?importedLayout:null
   if(imported)window.CRDManual?.loadSnapshot(result.model.title,imported.routes)
-  const saved=imported?JSON.stringify(imported.positions):localStorage.getItem(positionKey)
-  if(imported){try{localStorage.setItem(positionKey,saved)}catch{}}
+  const saved=imported?JSON.stringify(imported.positions):cloudDocument?null:localStorage.getItem(positionKey)
+
   if(saved&&saved!=='[]'){
    const offsets=new Map(JSON.parse(saved))
    result=CRD.positionDiagram(result,offsets)
    positions=result.correctedOffsets||offsets
-   if(result.correctedOffsets)localStorage.setItem(positionKey,JSON.stringify([...positions]))
+   if(!cloudDocument&&result.correctedOffsets)localStorage.setItem(positionKey,JSON.stringify([...positions]))
   }else if(previous?.size){
    const valid=new Map([...previous].filter(([id])=>result.layout.all.has(id)))
    if(valid.size){
     result=CRD.positionDiagram(result,valid)
     positions=result.correctedOffsets||valid
-    try{localStorage.setItem(positionKey,JSON.stringify([...positions]))}catch{}
+    try{if(!cloudDocument)localStorage.setItem(positionKey,JSON.stringify([...positions]))}catch{}
    }
   }
  }catch{notifyMove('Không thể khôi phục vị trí. Đã dùng bố cục tự động.')}
@@ -871,7 +872,8 @@ function setPositions(next,remember=true){
   renderDiagnostics(result,[...validSource.matchAll(/data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+/g)].map(m=>m[0]))
   window.dispatchEvent(new CustomEvent('crd:built',{detail:result}))
   try{
-   if(positions.size)localStorage.setItem(positionKey,JSON.stringify([...positions]))
+   if(cloudDocument){dirty=true;$('draft-state').textContent='Chưa lưu lên đám mây'}
+   else if(positions.size)localStorage.setItem(positionKey,JSON.stringify([...positions]))
    else localStorage.removeItem(positionKey)
   }catch{notifyMove('Bố cục chỉ được giữ trong phiên này.')}
   return true
@@ -2086,6 +2088,7 @@ function applyManualLayout(result,installed=false){
   smallView(canvas.querySelector('svg'),viewport.clientWidth,viewport.clientHeight)
  }
  current=result
+ if(cloudDocument){dirty=true;$('draft-state').textContent='Chưa lưu lên đám mây'}
  $('graph-count').title=result.layout.audit.crossings.length+' giao cắt'
  renderDiagnostics(result)
  transform()
@@ -2105,6 +2108,7 @@ async function openSnapshot(data){
  const point=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7)
  const offsets=Array.isArray(data.positions)?data.positions.filter(v=>Array.isArray(v)&&typeof v[0]==='string'&&point(v[1])):[]
  const incoming={source:data.source,positions:offsets,routes:data.routes}
+ cloudDocument=true
  importedLayout=incoming
  collapsed.clear()
  if(Array.isArray(data.collapsed))for(const key of data.collapsed)if(typeof key==='string')collapsed.add(key)
@@ -2117,7 +2121,7 @@ async function openSnapshot(data){
  try{await build();return incoming===importedLayout&&code.value===data.source}
  finally{if(importedLayout===incoming)importedLayout=null}
 }
-window.CRDWorkspaceAPI={snapshot,openSnapshot,markSaved(data){if(data.source===code.value)dirty=false},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const elements=canvas.querySelectorAll('[data-node-id]');const target=Array.from(elements).find(n=>n.dataset.nodeId===id);if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
+window.CRDWorkspaceAPI={snapshot,openSnapshot,get cloudDocument(){return cloudDocument},markSaved(data){if(data.source===code.value){dirty=false;$('draft-state').textContent='Đã lưu lên đám mây'}},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const elements=canvas.querySelectorAll('[data-node-id]');const target=Array.from(elements).find(n=>n.dataset.nodeId===id);if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
  const frame=current.layout.frames.some(f=>f.id===id)
  const height=viewport.clientHeight-(frame&&viewport.clientHeight>300?60:0)
  scale=frame?Math.min(1.1,(viewport.clientWidth-32)/box.width,(height-32)/box.height):Math.min(1.1,Math.max(scale,.88),(viewport.clientWidth-32)/box.width)

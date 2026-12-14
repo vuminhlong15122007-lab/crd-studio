@@ -1,9 +1,9 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),api=window.CRDWorkspaceAPI,storageKey='crd-studio-draft-v1';let model=null,ready=false,savedDraft=null,timer;
 try{const raw=localStorage.getItem(storageKey);if(raw){const item=JSON.parse(raw);if(typeof item.source==='string'&&item.source!==api.source)savedDraft=item}}catch{}
-function saveDraft(source){try{localStorage.setItem(storageKey,JSON.stringify({source,updated:Date.now()}));$('draft-state').textContent='Bản nháp đã lưu'}catch{$('draft-state').textContent='Không thể lưu bản nháp'}}
+function saveDraft(source){if(api.cloudDocument)return;try{localStorage.setItem(storageKey,JSON.stringify({source,updated:Date.now()}));$('draft-state').textContent='Bản nháp đã lưu'}catch{$('draft-state').textContent='Không thể lưu bản nháp'}}
 function refreshProject(source){const m=source.match(/\bdiagram\s+"((?:\\.|[^"\\])*)"/);let title='Sơ đồ mới';if(m)try{title=JSON.parse('"'+m[1]+'"')}catch{}$('project-name').textContent=title;document.title=title+' · CRD Studio'}
-window.addEventListener('crd:changed',event=>{refreshProject(event.detail);if(!ready)return;$('draft-state').textContent='Đang lưu bản nháp…';clearTimeout(timer);timer=setTimeout(()=>saveDraft(event.detail),600)});
+window.addEventListener('crd:changed',event=>{refreshProject(event.detail);clearTimeout(timer);if(api.cloudDocument){$('draft-state').textContent=api.dirty?'Chưa lưu lên đám mây':'Đã mở từ đám mây';return}if(!ready)return;$('draft-state').textContent='Đang lưu bản nháp…';clearTimeout(timer);timer=setTimeout(()=>saveDraft(event.detail),600)});
 window.addEventListener('crd:saved',()=>{$('draft-state').textContent='Đã lưu tệp';saveDraft(api.source);$('draft-state').textContent='Đã lưu tệp'});
 const aliasesOf=node=>[node.options?.real,...(node.options?.alias||'').split('\n')].filter(Boolean)
 const searchLabel=node=>(node.name||'Chưa rõ tên')+' ('+node.id+')'

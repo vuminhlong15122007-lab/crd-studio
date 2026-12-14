@@ -1,13 +1,16 @@
 ;(()=>{
  'use strict'
  // The only browser credential here is Supabase's publishable key. RLS is enforced by Postgres.
- const host='https://PROJECT.supabase.co'
- const key='PUBLISHABLE_KEY'
- if(host.includes('PROJECT')){
-  document.getElementById('cloud-account').hidden=true
-  return
- }
+ const host='https://zkcfbwhyqvafeishycxw.supabase.co'
+ const key='sb_publishable_p8QrDbJBWU5NgfW-OytTyQ_fKg6nTGm'
+
  const storage='crd-session-v1'
+ // Non-deliverable identifiers for password auth. Ownership is the immutable user UUID.
+ function identifier(value){
+  const name=value.trim().toLowerCase()
+  if(!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(name))throw failure('Tên đăng nhập cần 3–32 ký tự, bắt đầu bằng chữ hoặc số, chỉ dùng a–z, 0–9, dấu gạch ngang hoặc gạch dưới.')
+  return name+'@crd-studio.invalid'
+ }
  const fields='id,name,version,updated_at'
  const failure=(message,code)=>Object.assign(new Error(message),{code})
  let active
@@ -20,10 +23,10 @@
  function accept(result){
   if(!result?.access_token||!result.user?.id)return null
   return remember({token:result.access_token,refresh:result.refresh_token,expires:Date.now()+result.expires_in*1000,
-   account:{id:result.user.id,email:result.user.email}})
+   account:{id:result.user.id,username:result.user.email.split('@')[0]}})
  }
  async function request(path,method='GET',body,token){
-  if(!host.startsWith('https://')||host.includes('PROJECT'))throw failure('Dịch vụ lưu trữ chưa được kết nối. Bạn vẫn có thể lưu tệp .crd.')
+  if(!host.startsWith('https://'))throw failure('Dịch vụ yêu cầu HTTPS.')
   const headers={apikey:key,'Content-Type':'application/json'}
   if(token)headers.Authorization='Bearer '+token
   if(method!=='GET'&&path.startsWith('/rest/'))headers.Prefer='return=representation'
@@ -34,11 +37,10 @@
   const result=await response.json().catch(()=>null)
   if(response.ok)return result
   const msg={
-   invalid_credentials:'Email hoặc mật khẩu chưa đúng.',
-   email_not_confirmed:'Hãy xác nhận email trước khi đăng nhập.',
+   invalid_credentials:'Tên đăng nhập hoặc mật khẩu chưa đúng.',
    weak_password:'Mật khẩu chưa đủ mạnh. Hãy dùng ít nhất 8 ký tự.',
-   user_already_exists:'Email đã được sử dụng. Hãy đăng nhập.',
-   email_address_invalid:'Địa chỉ email không hợp lệ.',
+   user_already_exists:'Tên đăng nhập đã được sử dụng. Hãy chọn tên khác.',
+   email_address_invalid:'Tên đăng nhập không hợp lệ.',
    signup_disabled:'Tạm thời chưa thể đăng ký.',
    '23514':'Tên dự án hoặc dung lượng không hợp lệ. Giới hạn mỗi dự án là 16 MB.'
   }[result?.error_code||result?.code]
@@ -74,10 +76,10 @@
  }
  window.CRDCloud={
   session,
-  async login(email,password){return accept(await request('/auth/v1/token?grant_type=password','POST',{email,password}))},
-  async signup(email,password){
+  async login(username,password){return accept(await request('/auth/v1/token?grant_type=password','POST',{email:identifier(username),password}))},
+  async signup(username,password){
    if(password.length<8)throw failure('Mật khẩu cần ít nhất 8 ký tự.')
-   return accept(await request('/auth/v1/signup','POST',{email,password}))
+   return accept(await request('/auth/v1/signup','POST',{email:identifier(username),password}))
   },
   async logout(){
    const token=active?.token
