@@ -48,12 +48,13 @@ window.addEventListener('crd:built',event=>{
   }
   return {node,count:count.get(node.id)||0,keys:[node.id,node.name||'',label,...aliases,...aliases.map(a=>a+' ('+node.id+')')].map(normalizeSearch)}
  })
+ catalog.sort((a,b)=>b.count-a.count)
  $('search-list').replaceChildren(list)
 })
 function highlightLookup(){
  for(const [i,el] of Array.from(results.children).entries())el.setAttribute('aria-selected',String(active===i))
  const row=results.children[active]
- if(row&&matches.length){search.setAttribute('aria-activedescendant',row.id);row.scrollIntoView({block:'nearest'})}
+ if(row&&matches.length){search.setAttribute('aria-activedescendant',row.id);if(active)row.scrollIntoView({block:'nearest'});else if(results.scrollTop)results.scrollTop=0}
  else search.removeAttribute('aria-activedescendant')
 }
 function pick(i){
@@ -71,6 +72,7 @@ function lookup(){
  const q=normalizeSearch(search.value.trim())
  if(!q){matches=[];closeLookup();return}
  matches=[]
+ const buckets=[[],[],[],[],[]]
  for(const entry of catalog){
   let rank=10
   for(const [index,key] of entry.keys.entries()){
@@ -79,10 +81,12 @@ function lookup(){
    else if(key.includes(' '+q))rank=Math.min(rank,3)
    else if(key.includes(q))rank=Math.min(rank,4)
   }
-  if(rank<10)matches.push({...entry,rank})
+  if(rank<10)buckets[rank].push(entry)
  }
- matches.sort((a,b)=>a.rank-b.rank||b.count-a.count)
- matches=matches.slice(0,8)
+ for(const group of buckets){
+  for(const item of group){matches.push(item);if(matches.length===8)break}
+  if(matches.length===8)break
+ }
  active=0;results.replaceChildren()
  for(const [i,{node,count}] of matches.entries()){
   const row=document.createElement('div')
@@ -100,7 +104,7 @@ function lookup(){
   row.onclick=()=>pick(i);results.append(row)
  }
  if(!matches.length)results.textContent='Không tìm thấy nhân vật hoặc tổ chức.'
- results.style.setProperty('--search-top',(search.getBoundingClientRect().bottom+10)+'px')
+ if(results.hidden)results.style.setProperty('--search-top',(search.getBoundingClientRect().bottom+10)+'px')
  results.hidden=false;search.setAttribute('aria-expanded','true');highlightLookup()
 }
 search.addEventListener('input',lookup)

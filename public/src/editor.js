@@ -131,6 +131,55 @@ viewport.append(landmarks)
 landmarks.addEventListener("pointerdown",e=>e.stopPropagation())
 const layerMenu=$('layer-menu'),layerList=$('layer-list'),labelsToggle=$('show-landmarks')
 const moduleNames={M1:'Tình cảm',M2:'Gia đình',M4:'Xã hội',M5:'Sư môn',M6:'Tổ chức và quyền lực',M7:'Bản thể và năng lực'}
+// The installed SVG stays stable while the user pans, zooms or selects a card.
+// Manual bends can replace wires in place, so their new result also invalidates the index.
+let indexedDiagram, indexedSvg, indexedNodes, indexedWires, indexedEdges, highlighted
+function graphElements(){
+ const svg=canvas.firstElementChild
+ if(svg!==indexedSvg||current!==indexedDiagram){
+  indexedDiagram=current
+  indexedSvg=svg
+  indexedNodes=null
+  indexedWires=null
+  indexedEdges=null
+  highlighted=new Set(svg?.querySelectorAll('.selected,.related,.neighbor'))
+ }
+ return svg
+}
+function addToIndex(index,key,value){
+ const group=index.get(key)
+ if(group)group.push(value)
+ else index.set(key,[value])
+}
+function nodeElements(id){
+ const svg=graphElements()
+ if(!indexedNodes){
+  indexedNodes=new Map()
+  for(const element of svg?.querySelectorAll('[data-node-id]')||[])addToIndex(indexedNodes,element.dataset.nodeId,element)
+ }
+ return indexedNodes.get(id)||[]
+}
+function wireElements(ids){
+ const svg=graphElements()
+ if(!indexedWires){
+  indexedWires=new Map()
+  for(const element of svg?.querySelectorAll('[data-edge-id],[data-edge-ids]')||[]){
+   for(const id of (element.dataset.edgeIds||element.dataset.edgeId||'').split(/\s+/))if(id)addToIndex(indexedWires,id,element)
+  }
+ }
+ const elements=new Set()
+ for(const id of ids)for(const element of indexedWires.get(id)||[])elements.add(element)
+ return elements
+}
+function edgeModels(ids){
+ graphElements()
+ if(!indexedEdges)indexedEdges=new Map(current.model.edges.map((edge,order)=>[edge.id,{edge,order}]))
+ return [...new Set(ids)].map(id=>indexedEdges.get(id)).filter(Boolean).sort((a,b)=>a.order-b.order).map(item=>item.edge)
+}
+function highlightElement(element,kind){
+ highlighted.add(element)
+ element.classList.add(kind)
+}
 let activeLayer='',landmarkData=[],lastDiagram,landmarkFrame
 function highlightLayer(key){
  clearSelection()
@@ -401,9 +450,8 @@ function showNeighbors(w,h){
   bounds.push({x:px(mark)-half*scale,y:py(mark)-20*scale,w:2*half*scale,h:40*scale})
  }
  const rows=[[],[]],seen=new Set()
- for(const edge of current.model.edges){
+ for(const edge of incident(focusedId)){
   const ids=[...edge.from,...edge.to]
-  if(!ids.includes(focusedId))continue
   for(const id of ids){
    const b=current.layout.all.get(id)
    if(!b||!b.name||id===focusedId||seen.has(id))continue
@@ -624,9 +672,10 @@ function markCrossing(button){
   switchTab('preview')
   const entry=crossings[i%crossings.length]
   goToMapPoint(entry.x,entry.y,Math.max(1,scale))
-  canvas.querySelectorAll('.related,.selected').forEach(n=>n.classList.remove('related','selected'))
-  for(const el of canvas.querySelectorAll('[data-edge-id]')){
-   if(el.dataset.edgeIds?.split(' ').some(id=>entry.ids.includes(id)))el.classList.add('related')
+  graphElements()
+  for(const element of highlighted)element.classList.remove('related','selected')
+  for(const element of wireElements(entry.ids)){
+   if(element.dataset.edgeId&&element.dataset.edgeIds)highlightElement(element,'related')
   }
   const pin=document.createElement('div');pin.className='crossing-pin'
   viewport.append(pin);setTimeout(()=>pin.remove(),1500)
@@ -652,6 +701,9 @@ async function build(){
   state.textContent='Đang xếp sơ đồ lớn…'
   const options={reuse,view:$('view').value||undefined,thorough:$('thorough').checked,collapsed:[...collapsed]}
   try{
+   if(!options.thorough&&!options.view&&!options.collapsed.length&&source===examples[selectedExample]){
+    options.routeSeed=routeSeeds.get(selectedExample)
+   }
    result=await backgroundBuild(source,options,new Set(urls.filter(url=>portraitCache.get(url))))
    if(!result)return
    document.body.dataset.engine='worker'
@@ -752,6 +804,7 @@ code.addEventListener('input',()=>{cancelJob?.();dirty=true;numbers();window.dis
   queueMicrotask(()=>{if(timer===token)build()})
  }else timer=setTimeout(build,45)
 }});code.addEventListener('scroll',()=>lines.scrollTop=code.scrollTop);
+const routeSeeds=new Map()
 let sampleJob=0,selectedExample=''
 async function openSample(key,initial=false){
  const select=$('examples')
@@ -762,11 +815,14 @@ async function openSample(key,initial=false){
  if(examples[key]===null){
   state.textContent='Đang tải '+select.selectedOptions[0].textContent+'…'
   try{
+   const seedPath=CRD.sampleRoutes?.[key]
+   const seed=seedPath?fetch(seedPath).then(r=>r.ok?r.json():null).catch(()=>null):null
    const response=await fetch(CRD.sampleFiles[key])
    if(!response.ok)throw Error()
    const text=await response.text()
    if(!text.trim().startsWith('diagram '))throw Error()
    examples[key]=text
+   if(seed)routeSeeds.set(key,await seed)
   }catch{
    if(job!==sampleJob||code.value!==source||version!==revision)return
    state.textContent='Không tải được mẫu. Hãy kiểm tra kết nối và chọn lại.'
@@ -1799,6 +1855,7 @@ function showConnections(items){
    relation.textContent=label
    button.append(dot,relation)
   }
+  button.dataset.contact=id
   button.append(n.name||n.id)
   button.onclick=()=>{
    if(window.CRDWorkspaceAPI.focus(id))$('search').value=n.name||id
@@ -2049,7 +2106,9 @@ window.addEventListener('crd:built',()=>{localCache.clear();localCards=0;localIn
 function clearSelection(){
  focusedId=null;scheduleLandmarks()
  canvas.classList.remove('has-selection')
- canvas.querySelectorAll('.selected,.related,.neighbor').forEach(n=>n.classList.remove('selected','related','neighbor'))
+ graphElements()
+ for(const element of highlighted)element.classList.remove('selected','related','neighbor')
+ highlighted.clear()
 }
 
 function showObject(node,edges){details.scrollTop=0;details.replaceChildren();const byId=current.plan.nodes;const endpoint=id=>{const n=byId.get(id);return n?.name?n.name+' ('+id+')':id};
@@ -2065,13 +2124,14 @@ function showObject(node,edges){details.scrollTop=0;details.replaceChildren();co
  for(const edge of edges){const appearance=CRD.appearance(edge);const from=edge.from.map(endpoint).join(', '),to=edge.to.map(endpoint).join(', ');const direction=appearance.startArrow&&appearance.endArrow?' ↔ ':appearance.endArrow?' → ':' — ';const relation=edge.to.length?from+direction+to:from;detailLine((appearance.label||'Quan hệ')+' · '+relation+' · dòng '+(edge.lines?.join(', ')||edge.line));for(const [key,value] of Object.entries(edge.options||{}))detailLine((names[key]||key)+' · '+valueText(value))}
  if(!node&&!edges.length)detailLine('Không tìm thấy dữ kiện.')
 }
-canvas.onclick=e=>{const target=e.target.closest('[data-node-id],[data-edge-id],[data-id]');if(!target||!current)return;const id=target.dataset.edgeId||target.dataset.nodeId||target.dataset.id;const node=current.plan.nodes.get(id);if(choosingLocal&&node){drawLocal(id);return}const selectedIds=(target.dataset.edgeIds||target.dataset.edgeId||'').split(/\s+/).filter(Boolean);const edges=selectedIds.length?current.model.edges.filter(n=>selectedIds.includes(n.id)):[];showObject(node,edges);
+canvas.onclick=e=>{const target=e.target.closest('[data-node-id],[data-edge-id],[data-id]');if(!target||!current)return;const id=target.dataset.edgeId||target.dataset.nodeId||target.dataset.id;const node=current.plan.nodes.get(id);if(choosingLocal&&node){drawLocal(id);return}const selectedIds=(target.dataset.edgeIds||target.dataset.edgeId||'').split(/\s+/).filter(Boolean);const edges=selectedIds.length?edgeModels(selectedIds):[];showObject(node,edges);
  if(node?.kind==='unknown'&&target.querySelector('title'))detailLine(target.querySelector('title').textContent)
- clearSelection();target.classList.add('selected')
+ clearSelection();highlightElement(target,'selected')
  if(node){
   focusedId=id
   const neighbors=new Set(),items=[]
-  for(const e of incident(id)){
+  const relations=incident(id)
+  for(const e of relations){
    const ids=[...e.from,...e.to]
    const style=CRD.appearance(e)
    for(const other of new Set(ids))if(other!==id){
@@ -2081,11 +2141,11 @@ canvas.onclick=e=>{const target=e.target.closest('[data-node-id],[data-edge-id],
   }
   if(current.layout.boxes.length>=16&&items.length){
    canvas.classList.add('has-selection')
-   for(const el of canvas.querySelectorAll('[data-node-id]'))if(neighbors.has(el.dataset.nodeId))el.classList.add('neighbor')
+   for(const neighbor of neighbors)for(const element of nodeElements(neighbor))highlightElement(element,'neighbor')
   }
+  for(const element of wireElements(relations.map(edge=>edge.id)))highlightElement(element,'related')
   showConnections(items)
  }
- if(node){const ids=new Set(incident(id).map(r=>r.id));for(const element of canvas.querySelectorAll('[data-edge-id],[data-edge-ids]'))if((element.dataset.edgeIds||element.dataset.edgeId||'').split(/\s+/).some(id=>ids.has(id)))element.classList.add('related')}
 };
 function applyManualLayout(result,installed=false){
  if(!current||result.model!==current.model||code.value!==validSource||result.layout.audit.errors.length)return false
@@ -2131,7 +2191,7 @@ async function openSnapshot(data,{local=false}={}){
  try{await build();return incoming===importedLayout&&code.value===data.source}
  finally{if(importedLayout===incoming)importedLayout=null}
 }
-window.CRDWorkspaceAPI={snapshot,openSnapshot,markLocalSaved(data){if(data.source!==code.value)return;cloudDocument=false;dirty=false;window.dispatchEvent(new Event('crd:local-saved'));$('draft-state').textContent='Đã lưu trên thiết bị'},get cloudDocument(){return cloudDocument},markSaved(data){cloudDocument=true;window.dispatchEvent(new Event('crd:cloud-saved'));if(data.source===code.value){dirty=false;$('draft-state').textContent='Đã lưu lên đám mây'}},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const elements=canvas.querySelectorAll('[data-node-id]');const target=Array.from(elements).find(n=>n.dataset.nodeId===id);if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
+window.CRDWorkspaceAPI={snapshot,openSnapshot,markLocalSaved(data){if(data.source!==code.value)return;cloudDocument=false;dirty=false;window.dispatchEvent(new Event('crd:local-saved'));$('draft-state').textContent='Đã lưu trên thiết bị'},get cloudDocument(){return cloudDocument},markSaved(data){cloudDocument=true;window.dispatchEvent(new Event('crd:cloud-saved'));if(data.source===code.value){dirty=false;$('draft-state').textContent='Đã lưu lên đám mây'}},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const target=nodeElements(id)[0];if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(select&&atFit()&&scale>=.82&&current.layout.boxes.length<=7)return true;const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
  const frame=current.layout.frames.some(f=>f.id===id)
  const height=viewport.clientHeight-(frame&&viewport.clientHeight>300?60:0)
  scale=frame?Math.min(1.1,(viewport.clientWidth-32)/box.width,(height-32)/box.height):Math.min(1.1,Math.max(scale,.88),(viewport.clientWidth-32)/box.width)

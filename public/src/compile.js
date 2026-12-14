@@ -1471,9 +1471,27 @@ function* candidates(source,options={}){
  if(plan.edges.length<=30&&options.strategy===undefined)for(let variant=0;variant<12;variant++)active.push({strategy:1,variant})
  // Extra trials replay the winning placement with different routing orders.
  // Preserve the ordinary search prefix so a deeper run cannot lose its result.
- if(options.previous&&options.previous.model.title===model.title){
+ // Replay routes only when placement, text metrics, edges and audit still agree.
+ const seed=options.routeSeed
+ if(seed&&!options.thorough&&!options.collapsed?.length&&!options.view){
+  try{
+   const {strategy,variant,pass,adjacentMentors,deepSearch,refineRoutes}=seed
+   const layout=C.place(plan,{...options,strategy,variant,pass,adjacentMentors,spacing:strategy===10?1.35:1})
+   const geometry=[...layout.boxes,...layout.frames].map(b=>[b.id,b.x,b.y,b.w,b.h])
+   if(JSON.stringify(geometry)===JSON.stringify(seed.geometry)){
+    Object.assign(layout,{adjacentMentors,deepSearch,refineRoutes,pass,view:plan.view,routes:seed.routes})
+    layout.audit=audit(layout,plan)
+    if(!layout.audit.errors.length&&layout.audit.crossings.length===seed.crossings){
+     layout.cachedRoutes=true
+     winner={layout,warnings:[],score:0}
+     scores.push({strategy,variant,pass,deepSearch,refineRoutes,crossings:seed.crossings})
+    }
+   }
+  }catch{ /* A stale or incomplete seed falls back to the complete layout search. */ }
+ }
+ if(!winner&&options.previous&&options.previous.model.title===model.title){
   const layout=patchLayout(options.previous,plan,options)
-  if(layout)winner={layout,warnings:[],score:0}
+  if(layout){delete layout.cachedRoutes;winner={layout,warnings:[],score:0}}
  }
  for(let phase=winner?5:0;phase<=4;phase++){
   if(phase===1){
@@ -1606,6 +1624,8 @@ C.compileAsync=async function(source,options={},active=()=>true,onProgress=()=>{
 // A dedicated worker loads the same engine as the direct-file editor.
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof DedicatedWorkerGlobalScope){
  importScripts('language.js','svg.js','layout.js')
+ // Bounded, worker-local route memo. No project source or portrait data is persisted.
+ const memo=new Map()
  let previous,key,active
  self.onmessage=async({data:{source,options,portraits,job,cancel}})=>{
   if(cancel!==undefined){if(active===cancel)active=null;return}
@@ -1618,9 +1638,26 @@ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof DedicatedWorkerGlobal
    }
    const portraitUsable=url=>portraits.has(url)
    const nextKey=JSON.stringify([options.view,options.thorough,options.collapsed])
+   const reusable=!options.view&&!options.thorough&&!options.collapsed?.length&&self.crypto?.subtle
+   let fingerprint
+   if(reusable&&!options.routeSeed){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))
+    if(active!==job)return
+    fingerprint=new Uint8Array(bytes).join('.')
+    const seed=memo.get(fingerprint)
+    if(seed){memo.delete(fingerprint);memo.set(fingerprint,seed);options.routeSeed=seed}
+   }
    const result=await CRD.compileAsync(source,{...options,measureText,portraitUsable,previous:options.reuse&&key===nextKey?previous:null},()=>active===job)
    if(!result||active!==job)return
    if(result.svg&&!result.diagnostics.some(d=>d.failed)){previous=result;key=nextKey}
+   const l=result.layout
+   if(fingerprint&&l&&!l.cachedRoutes&&!l.incremental&&!l.audit.errors.length&&l.routes.length<=1800&&
+      !result.diagnostics.some(d=>d.failed||d.severity==='error'||(d.code==='W03'&&!d.message.includes('giao cắt')))){
+    const {strategy,variant,pass,adjacentMentors,deepSearch,refineRoutes,routes}=l
+    const geometry=[...l.boxes,...l.frames].map(b=>[b.id,b.x,b.y,b.w,b.h])
+    memo.set(fingerprint,{strategy,variant,pass,adjacentMentors,deepSearch,refineRoutes,routes,geometry,crossings:l.audit.crossings.length})
+    if(memo.size>4)memo.delete(memo.keys().next().value)
+   }
    self.postMessage({result,job})
   }catch(error){self.postMessage({error:error.message,job})}
  }

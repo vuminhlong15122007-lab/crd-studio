@@ -126,24 +126,29 @@ function review(){
 }
 new MutationObserver(review).observe($('diagnostics'),{childList:true,subtree:true})
 review()
-let org=false, model, visible=[], counts, selected
+let org=false, model, visible=[], counts, selected, chosenRow
+const rowCache=new Map(), terms=new Map()
+let groups=[[],[]]
 const roster=$('roster'),directoryFilter=$('directory-filter')
 const normalizeTerm=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
 directoryFilter.oninput=()=>list()
 directoryFilter.onkeydown=e=>{if(e.key==='Enter')roster.querySelector('button')?.click()}
 
 function highlight(id){
+ if(selected===id)return
  selected=id
- for(const row of roster.children)row.classList.toggle('chosen',row.dataset.key===id)
+ chosenRow?.classList.remove('chosen')
+ chosenRow=rowCache.get(id)
+ chosenRow?.classList.add('chosen')
 }
 $('canvas').addEventListener('click',event=>highlight(event.target.closest('[data-node-id]')?.dataset.nodeId))
 function list(){
  for(const [id,active] of [['people-filter',!org],['org-filter',org]])$(id).setAttribute('aria-pressed',String(active))
  $('create-entry').textContent=org?'＋ Thêm tổ chức':'＋ Thêm nhân vật'
  roster.replaceChildren()
- visible=(model?.nodes||[]).filter(n=>n.kind!=='gap'&&(['organization','branch'].includes(n.kind)===org))
+ visible=groups[Number(org)]
  const term=normalizeTerm(directoryFilter.value.trim())
- if(term)visible=visible.filter(n=>normalizeTerm([n.id,n.name,n.options?.alias,n.options?.real,n.options?.title].join(' ')).includes(term))
+ if(term)visible=visible.filter(n=>terms.get(n.id).includes(term))
  if(!visible.length)roster.textContent=term?'Không tìm thấy kết quả':org?'Chưa có tổ chức':'Chưa có nhân vật'
  appendPage(0)
  roster.scrollTop=0
@@ -151,7 +156,10 @@ function list(){
 function appendPage(start){
  const fragment=document.createDocumentFragment()
  for(const node of visible.slice(start,start+80)){
+  if(rowCache.has(node.id)){fragment.append(rowCache.get(node.id));continue}
   const row=document.createElement('button'), label=node.name||'Chưa rõ tên'
+  rowCache.set(node.id,row)
+  if(node.id===selected)chosenRow=row
   row.dataset.key=node.id
   row.classList.toggle('chosen',selected===node.id)
   const avatar=document.createElement('span'),title=document.createElement('strong'),count=document.createElement('small')
@@ -162,7 +170,7 @@ function appendPage(start){
   avatar.style.color=['#116e63','#48618e','#865b32','#735b8a'][index]
   const portrait=api.current?.layout.all.get(node.id)?.portrait
   if(typeof portrait==='string'&&portrait.startsWith('data:image/')){
-   const img=new Image();img.alt='';img.src=portrait;avatar.replaceChildren(img)
+   const img=new Image();img.alt='';img.loading='lazy';img.decoding='async';img.src=portrait;avatar.replaceChildren(img)
   }
   title.textContent=label
   count.textContent=counts.get(node.id)||0
@@ -193,6 +201,13 @@ empty.hidden=true;q('.canvas-wrap').append(empty)
 function update(result){
  if(!result||result.model===model)return
  model=result.model
+ groups=[[],[]]
+ terms.clear();rowCache.clear();chosenRow=null
+ for(const n of model.nodes){
+  if(n.kind==='gap')continue
+  groups[Number(n.kind==='organization'||n.kind==='branch')].push(n)
+  terms.set(n.id,normalizeTerm([n.id,n.name,n.options?.alias,n.options?.real,n.options?.title].join(' ')))
+ }
  const people=model.nodes.filter(n=>['character','unknown'].includes(n.kind)).length
  $('people-filter').textContent='Nhân vật · '+people
  $('org-filter').textContent='Tổ chức · '+model.nodes.filter(n=>['organization','branch'].includes(n.kind)).length
@@ -207,5 +222,50 @@ $('diagnostics').addEventListener('click',e=>{
 window.addEventListener('crd:document',()=>{selected=null;directoryFilter.value='';org=false;show(mobile.matches?'':'directory')})
 window.addEventListener('crd:cloud-open',()=>{org=false;selected=null;directoryFilter.value='';show(mobile.matches?'':'directory')})
 window.addEventListener('crd:built',e=>update(e.detail))
+// Keep the canvas size stable while drilling down into a character's connections.
+const detail=$('details'), home=detail.parentElement, profile=document.createElement('section')
+profile.id='character-profile'
+profile.innerHTML='<div class="profile-header"><strong>Quan hệ trực tiếp</strong><button aria-label="Đóng chi tiết">×</button></div>'
+const contactFilter=document.createElement('input')
+contactFilter.type='search'
+contactFilter.placeholder='Lọc tên hoặc quan hệ…'
+contactFilter.setAttribute('aria-label','Lọc tên hoặc quan hệ trực tiếp')
+profile.append(contactFilter)
+let currentStrip,contactKeys
+contactFilter.oninput=()=>{
+ const term=normalizeTerm(contactFilter.value.trim())
+ if(!currentStrip)return
+ if(!contactKeys)contactKeys=Array.from(currentStrip.children,button=>[button,normalizeTerm(button.textContent+' '+button.dataset.contact)])
+ let count=0
+ for(const [row,key] of contactKeys){
+  const matched=key.includes(term)
+  if(row.hidden===matched)row.hidden=!matched
+  if(matched)count++
+ }
+ profile.querySelector('strong').textContent='Liên hệ trực tiếp · '+count
+}
+profile.querySelector('button').onclick=()=>$('scope-all').click()
+$('directory').querySelector('footer').before(profile)
+function placeDetail(){
+ const hasCard=!!$('edit-person')
+ const docked=hasCard&&!mobile.matches&&document.body.dataset.panel==='directory'&&!document.body.classList.contains('map-expanded')
+ profile.hidden=!docked
+ const dest=docked?profile:home
+ if(docked){
+  const strip=detail.querySelector('.connections')
+  if(currentStrip!==strip){
+   currentStrip=strip;contactKeys=null;contactFilter.value=''
+  }
+  const count=currentStrip?.childElementCount||0
+  contactFilter.hidden=count<8
+  profile.querySelector('strong').textContent=count?'Liên hệ trực tiếp · '+count:'Chi tiết nhân vật'
+  profile.scrollTop=0
+ }
+ if(detail.parentElement!==dest)dest.append(detail)
+ if(!hasCard){currentStrip=null;contactKeys=null;if(selected)highlight(null)}
+}
+new MutationObserver(placeDetail).observe(detail,{childList:true})
+new MutationObserver(placeDetail).observe(document.body,{attributeFilter:['class','data-panel']})
+placeDetail()
 update(api.current)
 })()
