@@ -1,0 +1,409 @@
+;(() => {
+ 'use strict'
+ const trigger = document.getElementById('cloud-account')
+ const cloud = window.CRDCloud
+ const editor = window.CRDWorkspaceAPI
+ if (!trigger || !editor || !cloud) return
+
+ const dialog = document.createElement('dialog')
+ dialog.id = 'cloud-dialog'
+ dialog.setAttribute('aria-labelledby', 'cloud-heading')
+ dialog.innerHTML = `
+  <header class="cloud-top">
+   <div>
+    <h2 id="cloud-heading">Dự án đám mây</h2>
+    <p id="cloud-identity" class="cloud-secondary" hidden></p>
+   </div>
+   <button type="button" id="cloud-close" class="cloud-icon" aria-label="Đóng">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+   </button>
+  </header>
+  <p id="cloud-status" role="status" aria-live="polite" hidden></p>
+  <form id="cloud-auth" class="cloud-form" hidden>
+   <p id="cloud-auth-help" class="cloud-secondary">Đăng nhập để mở và chỉnh sửa sơ đồ trên nhiều thiết bị.</p>
+   <label>Email <input type="email" id="cloud-email" autocomplete="username" maxlength="254" required></label>
+   <label>Mật khẩu <input type="password" id="cloud-password" autocomplete="current-password" required></label>
+   <div class="cloud-actions">
+    <button id="cloud-auth-submit" class="cloud-primary" type="submit">Đăng nhập</button>
+    <button id="cloud-auth-mode" class="cloud-link" type="button">Tạo tài khoản</button>
+   </div>
+  </form>
+  <section id="cloud-library" aria-label="Dự án đã lưu" hidden>
+   <div class="cloud-current">
+    <div>
+     <strong id="cloud-active-name"></strong>
+     <p id="cloud-active-note" class="cloud-secondary"></p>
+    </div>
+    <button id="cloud-save" class="cloud-primary" type="button">Lưu lên đám mây</button>
+   </div>
+   <div class="cloud-list-heading">
+    <h3>Dự án đã lưu</h3>
+    <button type="button" id="cloud-refresh" class="cloud-link">Tải lại</button>
+   </div>
+   <ul id="cloud-projects"></ul>
+   <p id="cloud-empty" class="cloud-empty" hidden>Chưa có dự án. Lưu sơ đồ đang mở để tìm lại ở đây.</p>
+   <footer class="cloud-footer">
+    <button id="cloud-save-copy" class="cloud-link" type="button" hidden>Lưu thành bản sao</button>
+    <button id="cloud-signout" class="cloud-link" type="button">Đăng xuất</button>
+   </footer>
+  </section>
+  <form id="cloud-name-form" class="cloud-form" hidden>
+   <label>Tên dự án <input id="cloud-name" maxlength="120" required></label>
+   <div class="cloud-actions">
+    <button id="cloud-name-submit" class="cloud-primary" type="submit">Lưu dự án mới</button>
+    <button id="cloud-name-cancel" class="cloud-button" type="button">Quay lại</button>
+   </div>
+  </form>
+  <section id="cloud-delete-form" class="cloud-form" hidden>
+   <p id="cloud-delete-message"></p>
+   <div class="cloud-actions">
+    <button id="cloud-delete-confirm" class="cloud-danger" type="button">Xóa dự án</button>
+    <button id="cloud-delete-cancel" class="cloud-button" type="button">Quay lại</button>
+   </div>
+  </section>
+ `
+ document.body.append(dialog)
+ const find = id => dialog.querySelector('#cloud-' + id)
+ const views = ['auth', 'library', 'name-form', 'delete-form']
+ const date = new Intl.DateTimeFormat('vi', { dateStyle: 'medium', timeStyle: 'short' })
+ let account = null
+ let active = null
+ let selectedForDeletion = null
+ let projects = []
+ let documentRevision = 0
+ let busy = false
+ let registering = false
+ let currentView = null
+ let readingSession
+
+ function readSession() {
+  if (!readingSession) {
+   readingSession = (async () => {
+    const next = await cloud.session()
+    if (account && account.id !== next?.id) clearAccount()
+    account = next
+    updateTrigger()
+   })().finally(() => { readingSession = null })
+  }
+  return readingSession
+ }
+ function updateTrigger() {
+  trigger.textContent = account ? 'Dự án' : 'Đăng nhập'
+  trigger.setAttribute('aria-haspopup', 'dialog')
+  trigger.setAttribute('aria-controls', dialog.id)
+  trigger.title = account ? 'Dự án đám mây' : 'Đăng nhập để lưu dự án'
+ }
+ function displayStatus(message = '', style = '') {
+  const status = find('status')
+  status.textContent = message
+  status.dataset.kind = style
+  status.hidden = !message
+ }
+ function showView(view) {
+  currentView = view
+  for (const id of views) find(id).hidden = id !== view
+  const identity = find('identity')
+  identity.hidden = !account
+  identity.textContent = account?.email || ''
+ }
+ function updateAuth() {
+  find('heading').textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập'
+  find('auth-help').textContent = registering
+   ? 'Dùng một tài khoản để mở dự án trên nhiều thiết bị.'
+   : 'Đăng nhập để mở và chỉnh sửa sơ đồ trên nhiều thiết bị.'
+  find('auth-submit').textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập'
+  find('auth-mode').textContent = registering ? 'Đã có tài khoản' : 'Tạo tài khoản'
+  find('password').autocomplete = registering ? 'new-password' : 'current-password'
+  if (registering) find('password').minLength = 8
+  else find('password').removeAttribute('minlength')
+  find('password').value = ''
+  showView('auth')
+ }
+ function setBusy(value) {
+  busy = value
+  dialog.setAttribute('aria-busy', String(value))
+  for (const control of dialog.querySelectorAll('button, input')) control.disabled = value
+ }
+ async function run(action, pending) {
+  if (busy) return
+  setBusy(true)
+  if (pending) displayStatus(pending)
+  let focus
+  try {
+   focus = await action()
+  } catch (error) {
+   if ([401, '401', 'AUTH', 'UNAUTHENTICATED'].includes(error?.code)) {
+    clearAccount()
+    updateAuth()
+    focus = find('email')
+   }
+   displayStatus(error?.code === 'CONFLICT'
+    ? 'Dự án đã thay đổi trên thiết bị khác. Mở bản mới nhất từ danh sách hoặc lưu sơ đồ đang chỉnh thành bản sao.'
+    : error?.message || 'Không thể kết nối. Vui lòng thử lại.', 'error')
+   if (error?.code === 'CONFLICT' && currentView !== 'library') renderProjects()
+  } finally {
+   setBusy(false)
+   if (dialog.open) focus?.focus()
+  }
+ }
+ function clearAccount() {
+  account = null
+  active = null
+  projects = []
+  selectedForDeletion = null
+  find('email').value = ''
+  find('password').value = ''
+  find('name').value = ''
+  find('active-name').textContent = ''
+  find('delete-message').textContent = ''
+  find('projects').replaceChildren()
+  registering = false
+  updateTrigger()
+ }
+ function documentName() {
+  const decoded = String(editor.source || '').match(/\bdiagram\s+("(?:\\.|[^"\\])*")/)
+  if (decoded) {
+   try { return JSON.parse(decoded[1]).trim().slice(0, 120) || 'Sơ đồ mới' } catch {}
+  }
+  return 'Sơ đồ mới'
+ }
+ function makeButton(label, className, action) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = className
+  button.textContent = label
+  button.disabled = busy
+  button.addEventListener('click', action)
+  return button
+ }
+ function renderProjects() {
+  find('heading').textContent = 'Dự án đám mây'
+  find('active-name').textContent = active?.name || documentName()
+  find('active-note').textContent = active ? 'Dự án đang mở' : 'Sơ đồ trên thiết bị này'
+  find('save').textContent = active ? 'Lưu thay đổi' : 'Lưu lên đám mây'
+  find('save-copy').hidden = !active
+  const list = document.createDocumentFragment()
+  for (const project of projects) {
+   const row = document.createElement('li')
+   const open = makeButton(project.name, 'cloud-project-open', () => openProject(project))
+   const label = document.createElement('span')
+   const title = document.createElement('strong')
+   title.textContent = project.name
+   label.append(title)
+   const stamp = new Date(project.updated_at)
+   if (Number.isFinite(stamp.getTime())) {
+    const updated = document.createElement('time')
+    updated.dateTime = stamp.toISOString()
+    updated.textContent = date.format(stamp)
+    label.append(updated)
+   }
+   open.replaceChildren(label)
+   open.dataset.projectId = project.id
+   if (active?.id === project.id) open.setAttribute('aria-current', 'true')
+   const remove = makeButton('Xóa', 'cloud-link cloud-remove', () => confirmDelete(project))
+   remove.dataset.deleteId = project.id
+   remove.setAttribute('aria-label', 'Xóa dự án ' + project.name)
+   row.append(open, remove)
+   list.append(row)
+  }
+  find('projects').replaceChildren(list)
+  find('empty').hidden = projects.length > 0
+  showView('library')
+ }
+ async function loadProjects() {
+  projects = await cloud.list()
+  renderProjects()
+ }
+ async function openPanel() {
+  if (dialog.open || busy) return
+  dialog.showModal()
+  displayStatus('Đang kiểm tra phiên đăng nhập…')
+  await run(async () => {
+   if (!cloud) {
+    find('heading').textContent = 'Dự án đám mây'
+    showView(null)
+    displayStatus('Mở CRD Studio trên web để sử dụng dự án đám mây.')
+    return find('close')
+   }
+   try {
+    await readSession()
+   } catch (error) {
+    if (account) renderProjects()
+    else updateAuth()
+    throw error
+   }
+   if (!account) {
+    updateAuth()
+    displayStatus()
+    return find('email')
+   }
+   renderProjects()
+   await loadProjects()
+   displayStatus()
+   return find('save')
+  })
+ }
+ async function openProject(project) {
+  await run(async () => {
+   const revision = documentRevision
+   const source = editor.source
+   const latest = await cloud.get(project.id)
+   if (revision !== documentRevision || source !== editor.source) {
+    displayStatus('Sơ đồ đang mở vừa thay đổi. Hãy chọn dự án lại.', 'error')
+    return find('refresh')
+   }
+   if (await editor.openSnapshot(latest.data)) {
+    active = { id: latest.id, name: latest.name, version: latest.version }
+    renderProjects()
+    displayStatus()
+    dialog.close()
+   } else {
+    displayStatus()
+   }
+  }, 'Đang mở dự án…')
+ }
+ function chooseName() {
+  if (!account || busy) return
+  find('heading').textContent = 'Lưu dự án mới'
+  find('name').value = active ? active.name.slice(0, 110) + ' (bản sao)' : documentName()
+  displayStatus()
+  showView('name-form')
+  find('name').focus()
+  find('name').select()
+ }
+ async function saveProject(project, name) {
+  await run(async () => {
+   const revision = documentRevision
+   const data = await editor.snapshot()
+   if (revision !== documentRevision) {
+    displayStatus('Sơ đồ đang mở vừa thay đổi. Hãy lưu lại.', 'error')
+    return find('close')
+   }
+   const saved = await cloud.save({ id: project?.id, name, version: project?.version, data })
+   const updated = {
+    id: saved.id,
+    name: saved.name,
+    version: saved.version,
+    updated_at: saved.updated_at || new Date().toISOString()
+   }
+   if (revision === documentRevision) {
+    active = updated
+    editor.markSaved?.(data)
+   }
+   projects = [updated, ...projects.filter(item => item.id !== saved.id)]
+   renderProjects()
+   displayStatus('Đã lưu lên đám mây.', 'success')
+   return find('save')
+  }, 'Đang lưu dự án…')
+ }
+ function confirmDelete(project) {
+  selectedForDeletion = project
+  find('heading').textContent = 'Xóa dự án'
+  find('delete-message').textContent = 'Xóa “' + project.name + '” khỏi đám mây? Sơ đồ đang mở trên thiết bị vẫn được giữ.'
+  displayStatus()
+  showView('delete-form')
+  find('delete-cancel').focus()
+ }
+ function backToProjects() {
+  selectedForDeletion = null
+  displayStatus()
+  renderProjects()
+  find('save').focus()
+ }
+
+ trigger.addEventListener('click', openPanel)
+ find('close').addEventListener('click', () => dialog.close())
+ dialog.addEventListener('cancel', event => {
+  if (busy) event.preventDefault()
+ })
+ dialog.addEventListener('close', () => {
+  find('password').value = ''
+  selectedForDeletion = null
+ })
+ find('auth-mode').addEventListener('click', () => {
+  registering = !registering
+  displayStatus()
+  updateAuth()
+  find('email').focus()
+ })
+ find('auth').addEventListener('submit', async event => {
+  event.preventDefault()
+  const email = find('email').value.trim()
+  const password = find('password').value
+  const create = registering
+  await run(async () => {
+   try {
+    account = create ? await cloud.signup(email, password) : await cloud.login(email, password)
+   } finally {
+    find('password').value = ''
+   }
+   updateTrigger()
+   if (!account) {
+    registering = false
+    updateAuth()
+    displayStatus('Mở email để xác nhận tài khoản rồi đăng nhập.', 'success')
+    return find('password')
+   }
+   renderProjects()
+   await loadProjects()
+   displayStatus()
+   return find('save')
+  }, create ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…')
+ })
+ find('signout').addEventListener('click', () => run(async () => {
+  await cloud.logout()
+  clearAccount()
+  updateAuth()
+  displayStatus('Đã đăng xuất.', 'success')
+  return find('email')
+ }, 'Đang đăng xuất…'))
+ find('refresh').addEventListener('click', () => run(async () => {
+  await loadProjects()
+  displayStatus()
+  return find('refresh')
+ }, 'Đang tải dự án…'))
+ find('save').addEventListener('click', () => {
+  if (active) saveProject(active, active.name)
+  else chooseName()
+ })
+ find('save-copy').addEventListener('click', chooseName)
+ find('name-cancel').addEventListener('click', backToProjects)
+ find('name-form').addEventListener('submit', event => {
+  event.preventDefault()
+  const name = find('name').value.trim()
+  if (!name) {
+   displayStatus('Nhập tên dự án.', 'error')
+   find('name').focus()
+   return
+  }
+  saveProject(null, name)
+ })
+ find('delete-cancel').addEventListener('click', backToProjects)
+ find('delete-confirm').addEventListener('click', () => {
+  const project = selectedForDeletion
+  if (!project) return
+  run(async () => {
+   await cloud.remove(project.id, project.version)
+   if (active?.id === project.id) active = null
+   projects = projects.filter(item => item.id !== project.id)
+   selectedForDeletion = null
+   renderProjects()
+   displayStatus('Đã xóa dự án trên đám mây.', 'success')
+   return find('save')
+  }, 'Đang xóa dự án…')
+ })
+ window.addEventListener('crd:document', () => {
+  documentRevision++
+  active = null
+  if (dialog.open && currentView === 'library') renderProjects()
+ })
+ document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.key.toLowerCase() !== 's') return
+  if (dialog.open || document.querySelector('dialog[open]')) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  openPanel()
+ }, true)
+ updateTrigger()
+ if (cloud) readSession().catch(() => {})
+})()

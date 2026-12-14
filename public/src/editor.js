@@ -646,7 +646,7 @@ async function build(){
  if(version!==revision||source!==code.value)return;
  const measureContext=document.createElement('canvas').getContext('2d');const measureText=(text,size)=>{measureContext.font='700 '+size+'px system-ui';return measureContext.measureText(text).width};
  const settings=JSON.stringify([$('view').value,$('thorough').checked,[...collapsed]])
- const reuse=!!autoDiagram&&settings===validSettings&&source!==validSource
+ const reuse=!importedLayout&&!!autoDiagram&&settings===validSettings&&source!==validSource
  let result;try{
  if(location.protocol!=='file:'&&typeof Worker!=='undefined'&&($('thorough').checked||source.split('\n').length>80)){
   state.textContent='Đang xếp sơ đồ lớn…'
@@ -775,6 +775,7 @@ async function openSample(key,initial=false){
   }
   if(job!==sampleJob||code.value!==source||version!==revision)return
  }
+ window.dispatchEvent(new Event('crd:document'))
  selectedExample=key
  code.value=examples[key]
  dirty=!initial
@@ -783,7 +784,7 @@ async function openSample(key,initial=false){
  build()
 }
 $('examples').onchange=()=>openSample($('examples').value);$('open').onclick=()=>$('file').click();$('file').onchange=()=>openDiagram($('file').files[0])
-async function openDiagram(file){if(!file||!warnReplace())return;clearTimeout(timer);revision++;try{const bytes=await file.arrayBuffer();const decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);code.value=decoded;dirty=false;numbers();window.dispatchEvent(new CustomEvent('crd:changed',{detail:code.value}));build()}catch(e){state.textContent='Không mở được tệp. '+e.message}$('file').value=''};
+async function openDiagram(file){if(!file||!warnReplace())return;clearTimeout(timer);revision++;try{const bytes=await file.arrayBuffer();const decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);window.dispatchEvent(new Event('crd:document'));code.value=decoded;dirty=false;numbers();window.dispatchEvent(new CustomEvent('crd:changed',{detail:code.value}));build()}catch(e){state.textContent='Không mở được tệp. '+e.message}$('file').value=''};
 $('save').onclick=()=>{CRDExport.download('so-do.crd',code.value,'text/plain;charset=utf-8');dirty=false;window.dispatchEvent(new Event('crd:saved'))};$('build').onclick=build;$('view').onchange=build;$('thorough').onchange=()=>build();$('undo').onclick=()=>{code.focus();document.execCommand('undo')};$('redo').onclick=()=>{code.focus();document.execCommand('redo')};$('fit').onclick=fit;$('reset').onclick=()=>{scale=1;x=y=0;transform()};$('zoomin').onclick=()=>zoomBy(1.2);$('zoomout').onclick=()=>zoomBy(1/1.2);
 function exportable(){if(!current||validSource!==code.value){state.textContent='Hãy dựng mã hợp lệ hiện tại trước khi xuất.';return false}return true}
 $('svg').onclick=()=>{if(exportable())CRDExport.download('so-do.svg',current.svg,'image/svg+xml;charset=utf-8')};for(const n of [1,2])$('png'+n).onclick=()=>{if(exportable())CRDExport.png(current.svg,n).catch(e=>state.textContent=e.message)};$('print').onclick=()=>{if(exportable())window.print()};
@@ -807,6 +808,7 @@ document.addEventListener('drop',e=>{
  if(files.length!==1||!files[0].name.toLowerCase().endsWith('.crd'))return notifyMove('Hãy thả một tệp .crd.')
  openDiagram(files[0])
 })
+let importedLayout=null
 let autoDiagram,positions=new Map(),positionKey,drag,noticeTimer,pendingEdit
 const positionHistory=[]
 function notifyMove(text){
@@ -829,8 +831,11 @@ function initializePositions(result,source){
  for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619)
  positionKey=['crd-layout-v1',hash,source.length,result.layout.view,$('thorough').checked,...[...collapsed].sort()].join(':')
  try{
-  const saved=localStorage.getItem(positionKey)
-  if(saved){
+  const imported=importedLayout?.source===source?importedLayout:null
+  if(imported)window.CRDManual?.loadSnapshot(result.model.title,imported.routes)
+  const saved=imported?JSON.stringify(imported.positions):localStorage.getItem(positionKey)
+  if(imported){try{localStorage.setItem(positionKey,saved)}catch{}}
+  if(saved&&saved!=='[]'){
    const offsets=new Map(JSON.parse(saved))
    result=CRD.positionDiagram(result,offsets)
    positions=result.correctedOffsets||offsets
@@ -2087,7 +2092,32 @@ function applyManualLayout(result,installed=false){
  window.dispatchEvent(new CustomEvent('crd:built',{detail:result}))
  return true
 }
-window.CRDWorkspaceAPI={applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const elements=canvas.querySelectorAll('[data-node-id]');const target=Array.from(elements).find(n=>n.dataset.nodeId===id);if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
+function snapshot(){
+ const source=code.value
+ const matching=current&&source===validSource
+ return {format:1,source,view:$('view').value,thorough:$('thorough').checked,collapsed:[...collapsed],
+  positions:matching?[...positions]:[],routes:matching?window.CRDManual?.snapshot(current)||[]:[]}
+}
+async function openSnapshot(data){
+ if(data?.format!==1||typeof data.source!=='string'||data.source.length>16000000)throw Error('Định dạng dự án không hợp lệ.')
+ if(!warnReplace())return false
+ clearTimeout(timer);sampleJob++;pendingEdit=null
+ const point=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7)
+ const offsets=Array.isArray(data.positions)?data.positions.filter(v=>Array.isArray(v)&&typeof v[0]==='string'&&point(v[1])):[]
+ const incoming={source:data.source,positions:offsets,routes:data.routes}
+ importedLayout=incoming
+ collapsed.clear()
+ if(Array.isArray(data.collapsed))for(const key of data.collapsed)if(typeof key==='string')collapsed.add(key)
+ $('view').value=Array.from($('view').options).some(o=>o.value===data.view)?data.view:''
+ $('thorough').checked=data.thorough===true
+ $('compact-thorough').checked=$('thorough').checked
+ selectedExample='';$('examples').value=''
+ code.value=data.source;dirty=false;numbers()
+ window.dispatchEvent(new CustomEvent('crd:changed',{detail:code.value}))
+ try{await build();return incoming===importedLayout&&code.value===data.source}
+ finally{if(importedLayout===incoming)importedLayout=null}
+}
+window.CRDWorkspaceAPI={snapshot,openSnapshot,markSaved(data){if(data.source===code.value)dirty=false},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const elements=canvas.querySelectorAll('[data-node-id]');const target=Array.from(elements).find(n=>n.dataset.nodeId===id);if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
  const frame=current.layout.frames.some(f=>f.id===id)
  const height=viewport.clientHeight-(frame&&viewport.clientHeight>300?60:0)
  scale=frame?Math.min(1.1,(viewport.clientWidth-32)/box.width,(height-32)/box.height):Math.min(1.1,Math.max(scale,.88),(viewport.clientWidth-32)/box.width)

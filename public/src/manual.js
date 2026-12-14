@@ -437,5 +437,20 @@ window.addEventListener('keydown',e=>{
  }
 },true)
 window.addEventListener('crd:built',deselect)
-window.CRDManual={restore}
+window.CRDManual={restore,
+ snapshot(result){
+  const store=memory(result.model.title)
+  return result.layout.routes.filter(route=>appliedRecord(store,route)).map(route=>[signature(route),store.get(signature(route))])
+ },
+ loadSnapshot(title,items){
+  const store=new Map()
+  const validPoints=xs=>Array.isArray(xs)&&xs.length<=4096&&xs.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))
+  const validMarks=xs=>Array.isArray(xs)&&xs.every(p=>Array.isArray(p)&&typeof p[0]==='string'&&Number.isFinite(p[1])&&Number.isFinite(p[2]))
+  if(Array.isArray(items))for(const entry of items.slice(0,200)){
+   const record=entry?.[1]
+   if(typeof entry?.[0]==='string'&&validPoints(record?.points)&&validPoints(record.basePoints)&&validMarks(record.marks)&&validMarks(record.baseMarks)&&record.marks.length===record.baseMarks.length)store.set(entry[0],record)
+  }
+  sessions.set(title,store);save(title,store)
+ }
+}
 })()
