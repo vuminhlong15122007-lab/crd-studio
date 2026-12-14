@@ -1,7 +1,7 @@
 // Only the application shell is cached. Drafts never enter the request path.
-const version='crd-studio-web-fdca68937832'
-const shell=['./','./index.html','./styles.css','./studio-ui.css','./cloud.css','./explore.css','./studio.svg','./studio.webmanifest','./examples.js',
- ...['language','layout','compile','editor','manual','cloud-api','cloud','workspace','explore','export','svg'].map(f=>'./src/'+f+'.js')]
+const version='crd-studio-web-e93cbbe9c13a'
+const shell=['./','./index.html','./styles.css','./studio-ui.css','./cloud.css','./forms.css','./workbench.css','./explore.css','./studio.svg','./studio.webmanifest','./examples.js',
+ ...['language','layout','compile','editor','manual','cloud-api','cloud','studio','workspace','explore','export','svg'].map(f=>'./src/'+f+'.js')]
 const assets=new Set(shell.map(name=>new URL(name,self.location).href))
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

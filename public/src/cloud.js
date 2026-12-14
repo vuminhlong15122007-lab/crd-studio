@@ -1,16 +1,24 @@
 ;(() => {
  'use strict'
  const trigger = document.getElementById('cloud-account')
+ const quickSave = document.getElementById('cloud-quick-save')
  const cloud = window.CRDCloud
  const editor = window.CRDWorkspaceAPI
  if (!trigger || !editor || !cloud) return
 
  const dialog = document.createElement('dialog')
+ const announcement = document.createElement('span')
+ announcement.className = 'cloud-announcement'
+ announcement.setAttribute('role', 'status')
+ document.body.append(announcement)
  dialog.id = 'cloud-dialog'
  dialog.setAttribute('aria-labelledby', 'cloud-heading')
  dialog.innerHTML = `
   <header class="cloud-top">
-   <div>
+   <span class="cloud-emblem" aria-hidden="true">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/><path d="M8.5 14h7"/></svg>
+   </span>
+   <div class="cloud-title">
     <h2 id="cloud-heading">Dự án đám mây</h2>
     <p id="cloud-identity" class="cloud-secondary" hidden></p>
    </div>
@@ -25,14 +33,14 @@
    <label>Mật khẩu <input type="password" id="cloud-password" autocomplete="current-password" required></label>
    <div class="cloud-actions">
     <button id="cloud-auth-submit" class="cloud-primary" type="submit">Đăng nhập</button>
-    <button id="cloud-auth-mode" class="cloud-link" type="button">Tạo tài khoản</button>
+    <button id="cloud-auth-mode" class="cloud-button" type="button">Tạo tài khoản</button>
    </div>
   </form>
   <section id="cloud-library" aria-label="Dự án đã lưu" hidden>
    <div class="cloud-current">
     <div>
-     <strong id="cloud-active-name"></strong>
      <p id="cloud-active-note" class="cloud-secondary"></p>
+     <strong id="cloud-active-name"></strong>
     </div>
     <button id="cloud-save" class="cloud-primary" type="button">Lưu lên đám mây</button>
    </div>
@@ -40,6 +48,7 @@
     <h3>Dự án đã lưu</h3>
     <button type="button" id="cloud-refresh" class="cloud-link">Tải lại</button>
    </div>
+   <label id="cloud-filter" hidden><span class="cloud-announcement">Tìm dự án đã lưu</span><input type="search" id="cloud-query" placeholder="Tìm dự án…" autocomplete="off"></label>
    <ul id="cloud-projects"></ul>
    <p id="cloud-empty" class="cloud-empty" hidden>Chưa có dự án. Lưu sơ đồ đang mở để tìm lại ở đây.</p>
    <footer class="cloud-footer">
@@ -70,9 +79,11 @@
  let active = null
  let selectedForDeletion = null
  let projects = []
+ let projectsLoaded = false
  let documentRevision = 0
  let busy = false
  let registering = false
+ let saveAfterLogin = false
  let currentView = null
  let readingSession
 
@@ -91,7 +102,7 @@
   trigger.textContent = account ? 'Dự án' : 'Đăng nhập'
   trigger.setAttribute('aria-haspopup', 'dialog')
   trigger.setAttribute('aria-controls', dialog.id)
-  trigger.title = account ? 'Dự án đám mây' : 'Đăng nhập để lưu dự án'
+  trigger.title = account ? 'Dự án đám mây · ' + account.username : 'Đăng nhập để lưu dự án'
  }
  function displayStatus(message = '', style = '') {
   const status = find('status')
@@ -124,7 +135,7 @@
   dialog.setAttribute('aria-busy', String(value))
   for (const control of dialog.querySelectorAll('button, input')) control.disabled = value
  }
- async function run(action, pending) {
+ async function run(action, pending, onError) {
   if (busy) return
   setBusy(true)
   if (pending) displayStatus(pending)
@@ -132,8 +143,11 @@
   try {
    focus = await action()
   } catch (error) {
+   onError?.(error)
    if ([401, '401', 'AUTH', 'UNAUTHENTICATED'].includes(error?.code)) {
+    const resumeSave = saveAfterLogin
     clearAccount()
+    saveAfterLogin = resumeSave
     updateAuth()
     focus = find('username')
    }
@@ -150,6 +164,7 @@
   account = null
   active = null
   projects = []
+  projectsLoaded = false
   selectedForDeletion = null
   find('username').value = ''
   find('password').value = ''
@@ -158,6 +173,7 @@
   find('delete-message').textContent = ''
   find('projects').replaceChildren()
   registering = false
+  saveAfterLogin = false
   updateTrigger()
  }
  function documentName() {
@@ -182,8 +198,16 @@
   find('active-note').textContent = active ? 'Dự án đang mở' : 'Sơ đồ trên thiết bị này'
   find('save').textContent = active ? 'Lưu thay đổi' : 'Lưu lên đám mây'
   find('save-copy').hidden = !active
+  find('filter').hidden = projects.length < 5
+  if (find('filter').hidden) find('query').value = ''
+  renderProjectList()
+  showView('library')
+ }
+ function renderProjectList() {
+  const query = find('query').value.trim().toLocaleLowerCase('vi')
+  const visible = projects.filter(project => project.name.toLocaleLowerCase('vi').includes(query))
   const list = document.createDocumentFragment()
-  for (const project of projects) {
+  for (const project of visible) {
    const row = document.createElement('li')
    const open = makeButton(project.name, 'cloud-project-open', () => openProject(project))
    const label = document.createElement('span')
@@ -207,24 +231,20 @@
    list.append(row)
   }
   find('projects').replaceChildren(list)
-  find('empty').hidden = projects.length > 0
-  showView('library')
+  find('empty').textContent = projects.length ? 'Không tìm thấy dự án phù hợp.' : 'Các sơ đồ bạn lưu lên đám mây sẽ xuất hiện ở đây.'
+  find('empty').hidden = visible.length > 0
  }
  async function loadProjects() {
   projects = await cloud.list()
+  projectsLoaded = true
   renderProjects()
  }
- async function openPanel() {
+ async function openPanel(forSave = false) {
   if (dialog.open || busy) return
+  saveAfterLogin = forSave
   dialog.showModal()
   displayStatus('Đang kiểm tra phiên đăng nhập…')
   await run(async () => {
-   if (!cloud) {
-    find('heading').textContent = 'Dự án đám mây'
-    showView(null)
-    displayStatus('Mở CRD Studio trên web để sử dụng dự án đám mây.')
-    return find('close')
-   }
    try {
     await readSession()
    } catch (error) {
@@ -237,6 +257,8 @@
     displayStatus()
     return find('username')
    }
+   saveAfterLogin = false
+   if (forSave) return promptName()
    renderProjects()
    await loadProjects()
    displayStatus()
@@ -264,20 +286,29 @@
  }
  function chooseName() {
   if (!account || busy) return
+  promptName().focus()
+  find('name').select()
+ }
+ function promptName() {
   find('heading').textContent = 'Lưu dự án mới'
   find('name').value = active ? active.name.slice(0, 110) + ' (bản sao)' : documentName()
   displayStatus()
   showView('name-form')
-  find('name').focus()
-  find('name').select()
+  return find('name')
  }
- async function saveProject(project, name) {
+ async function saveProject(project, name, direct = false) {
+  if (direct && quickSave) {
+   quickSave.disabled = true
+   quickSave.setAttribute('aria-busy', 'true')
+  }
+  const draft = document.getElementById('draft-state')
+  if (direct && draft) draft.textContent = 'Đang lưu lên đám mây…'
+  announcement.textContent = ''
+  const revision = documentRevision
   await run(async () => {
-   const revision = documentRevision
    const data = await editor.snapshot()
    if (revision !== documentRevision) {
-    displayStatus('Sơ đồ đang mở vừa thay đổi. Hãy lưu lại.', 'error')
-    return find('close')
+    throw new Error('Sơ đồ đang mở vừa thay đổi. Hãy lưu lại.')
    }
    const saved = await cloud.save({ id: project?.id, name, version: project?.version, data })
    const updated = {
@@ -291,10 +322,24 @@
     editor.markSaved?.(data)
    }
    projects = [updated, ...projects.filter(item => item.id !== saved.id)]
-   renderProjects()
+   if (!direct && !projectsLoaded) {
+    try { await loadProjects() } catch { renderProjects() }
+   } else renderProjects()
    displayStatus('Đã lưu lên đám mây.', 'success')
+   if (direct) announcement.textContent = 'Đã lưu lên đám mây.'
    return find('save')
-  }, 'Đang lưu dự án…')
+  }, 'Đang lưu dự án…', error => {
+   if (!direct) return
+   if (draft && revision === documentRevision) draft.textContent = 'Chưa lưu lên đám mây'
+   if (!dialog.open && !document.querySelector('dialog[open]')) dialog.showModal()
+   if (!dialog.open) announcement.textContent = error?.message || 'Không thể lưu dự án. Vui lòng thử lại.'
+   saveAfterLogin = true
+   renderProjects()
+  })
+  if (direct && quickSave) {
+   quickSave.disabled = false
+   quickSave.removeAttribute('aria-busy')
+  }
  }
  function confirmDelete(project) {
   selectedForDeletion = project
@@ -309,9 +354,20 @@
   displayStatus()
   renderProjects()
   find('save').focus()
+  if (!projectsLoaded) run(async () => {
+   await loadProjects()
+   displayStatus()
+   return find('save')
+  }, 'Đang tải dự án…')
  }
 
- trigger.addEventListener('click', openPanel)
+ function requestSave() {
+  if (busy || document.querySelector('dialog[open]')) return
+  if (account && active) saveProject(active, active.name, true)
+  else openPanel(true)
+ }
+ trigger.addEventListener('click', () => openPanel())
+ quickSave?.addEventListener('click', requestSave)
  find('close').addEventListener('click', () => dialog.close())
  dialog.addEventListener('cancel', event => {
   if (busy) event.preventDefault()
@@ -319,6 +375,8 @@
  dialog.addEventListener('close', () => {
   find('password').value = ''
   selectedForDeletion = null
+  saveAfterLogin = false
+  find('query').value = ''
  })
  find('auth-mode').addEventListener('click', () => {
   registering = !registering
@@ -344,6 +402,10 @@
     displayStatus('Chưa thể đăng nhập. Hãy thử lại sau.', 'error')
     return find('password')
    }
+   if (saveAfterLogin) {
+    saveAfterLogin = false
+    return promptName()
+   }
    renderProjects()
    await loadProjects()
    displayStatus()
@@ -363,6 +425,7 @@
   displayStatus()
   return find('refresh')
  }, 'Đang tải dự án…'))
+ find('query').addEventListener('input', renderProjectList)
  find('save').addEventListener('click', () => {
   if (active) saveProject(active, active.name)
   else chooseName()
@@ -403,7 +466,7 @@
   if (dialog.open || document.querySelector('dialog[open]')) return
   event.preventDefault()
   event.stopImmediatePropagation()
-  openPanel()
+  requestSave()
  }, true)
  updateTrigger()
  readSession().catch(() => {})

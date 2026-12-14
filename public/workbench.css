@@ -1,0 +1,178 @@
+/* The workbench owns application chrome. Diagram colors stay in the CRD renderer. */
+body {--edge-ui:#dce3e8;--accent:#006f62;--soft:#e5f3ef;--bar:62px;--rail:76px}
+body .app-header {height:var(--bar);background:white;border-bottom:1px solid var(--edge-ui);color:var(--ink);gap:18px;padding:0 18px;position:relative;z-index:10}
+.app-header .brand {width:auto;min-width:max-content;border-right:1px solid var(--edge-ui);padding-right:20px}
+.app-header .brand strong,.app-header .header-center strong {color:var(--ink)}
+.app-header .header-center {display:flex;flex-direction:column;align-items:start;gap:2px;min-width:0;flex:1}
+.header-center>div,#project-name {display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-header #draft-state {color:#63777d;display:block}
+.app-header .searchbox {display:flex;position:relative;width:clamp(200px,24vw,420px);background:#f5f7f8;border-color:#e5e9ed;height:36px}
+.app-header #search {width:100%;background:transparent;min-width:0;color:var(--ink)}
+.app-header .export-menu summary,.app-header #cloud-account,#cloud-quick-save {display:flex;align-items:center;justify-content:center;gap:7px;height:36px;font-size:13px;color:#253e49;background:#fff;border:1px solid var(--edge-ui);border-radius:7px;padding:0 13px;white-space:nowrap}
+.app-header #cloud-account:hover,.app-header .export-menu summary:hover {background:#f0f5f6}
+#cloud-quick-save,#workspace #add-person,#first-person {background:var(--accent);border:0;color:#fff;font-weight:600}
+#cloud-quick-save:hover,#workspace #add-person:hover,#first-person:hover {background:#00584e}
+#cloud-quick-save svg,.export-menu summary svg {width:17px;height:17px}
+.app-header .export-menu .menu {right:0;min-width:165px}
+.app-header .export-menu #save {background:white;color:var(--accent);border:0;border-bottom:1px solid var(--edge-ui);width:100%;justify-content:start;border-radius:0}
+.app-header .export-menu #save:hover {background:var(--soft)}
+body .tabs,body #workspace :where(.editor,#splitter,.sidepanel),.canvas-hint,.inspector-icon,.inspector .eyebrow {display:none}
+body #workspace {position:relative;display:flex;flex-direction:row;height:calc(100dvh - var(--bar));min-height:0;gap:0;padding:0;background:white}
+#workspace .preview {display:flex;flex:1;min-width:0;height:100%;padding:0;gap:0;background:white}
+#rail {display:flex;flex-direction:column;flex:0 0 var(--rail);gap:6px;padding:12px 6px;background:#f6f8f9;border-right:1px solid var(--edge-ui);overflow:auto}
+#rail button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;box-shadow:none;color:#536672;border-radius:7px;min-height:56px;width:100%;padding:4px 0;font-size:10.5px;font-weight:600;white-space:nowrap}
+#rail svg {width:21px;height:21px;fill:none}
+#rail #new {margin-top:auto}
+#rail button:hover,#roster button:hover,#presets button:hover {background:#edf2f4}
+#rail button[aria-pressed=true],#rail button[aria-expanded=true],#roster .chosen {background:#dcefe9;color:var(--accent)}
+body[data-panel=directory] #workspace #directory,body[data-panel=templates] #workspace #templates,body[data-panel=code] #workspace .editor {display:flex;flex-direction:column}
+body[data-panel=code] #workspace #splitter {display:block;flex:0 0 5px}
+#workspace .editor {flex:0 0 clamp(316px,var(--editor-width),48%);min-width:0}
+#workspace .editor-toolbar {margin:6px 0}
+.sidepanel {flex:0 0 clamp(228px,19vw,320px);min-width:0;border-right:1px solid var(--edge-ui);background:white}
+.sidepanel header,.preview-heading {height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.sidepanel header {font-size:16px;font-weight:650;letter-spacing:-.3px}
+.sidepanel .dismiss {background:none;color:#71818c;font-size:20px;font-weight:400;padding:3px 6px}
+.sidepanel nav {display:flex;border-bottom:1px solid var(--edge-ui);padding:0 14px;gap:16px}
+.sidepanel nav button {background:none;padding:6px 2px 12px;color:#607581;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:13px}
+.sidepanel nav button[aria-pressed=true] {color:var(--accent);border-color:var(--accent)}
+#roster,#presets {overflow:auto;flex:1;padding:10px 8px;color:#5a6e77;font-size:13px}
+#roster button,#presets button {display:flex;align-items:center;gap:10px;width:100%;background:white;padding:9px 10px;text-align:left;color:#253946;font-size:13px;border:0;border-radius:7px}
+#roster strong {font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roster small {margin-left:auto;color:#607480;font-size:11px;font-weight:500}
+#roster span {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#dff0ed;color:#106358;font-size:11px;overflow:hidden}
+#roster img {width:100%;height:100%;object-fit:cover}
+#roster button:nth-child(3n+2) span {background:#e8ebfa;color:#45578a}
+#roster button:nth-child(3n) span {background:#f8ecdc;color:#89532c}
+.sidepanel footer {padding:12px;border-top:1px solid var(--edge-ui)}
+#create-entry {padding:10px;width:100%;color:var(--accent);background:white;border:1px solid #cadbd9;border-radius:7px}
+#templates .sample-label {margin:0 12px;flex:none}
+#templates #examples {min-width:0;width:100%}
+#presets button {padding:12px}
+#workspace .preview-heading {border-bottom:1px solid var(--edge-ui);gap:6px;position:relative;z-index:6}
+#workspace .preview-actions,#workspace .history {display:flex;align-items:center;gap:6px}
+#workspace .history button {border:0}
+#workspace #add-person {display:flex;align-items:center;padding:0 12px;height:34px;border-radius:7px;font-size:13px}
+#workspace #layer-menu {display:block;position:relative;pointer-events:auto}
+#workspace #layer-menu summary {height:34px;display:flex;align-items:center;gap:6px;border:1px solid var(--edge-ui);padding:0 10px;border-radius:7px}
+#layer-menu .layer-pop {top:40px;right:0;left:auto}
+#workspace .layer-pop .compact-route {display:none}
+#workspace .layer-pop .route-choice {display:flex}
+#workspace .canvas-wrap {border:0;border-radius:0;box-shadow:none}
+#workspace #viewport {margin-top:0;background-color:#f7f9fa;background-image:radial-gradient(#cdd9dd .8px,transparent .9px);background-size:20px 20px}
+#workspace .canvas-top {top:12px;left:6px;right:6px;justify-content:center;display:flex}
+#workspace .arrange,.canvas-controls {display:flex;align-items:center;background:white;border:1px solid var(--edge-ui);padding:4px;gap:3px;border-radius:10px;box-shadow:0 2px 5px #17333b0b,0 4px 15px #17333b09;pointer-events:auto}
+#workspace .arrange button {display:inline-flex;justify-content:center;align-items:center;min-height:31px;font-size:12px;padding:0 10px;background:white;border:0;color:#415763;border-radius:6px}
+#workspace .arrange button:disabled {color:#92a0a9}
+#workspace .arrange button[aria-pressed=true] {background:var(--soft);color:var(--accent)}
+#workspace .arrange button:hover:not(:disabled) {background:#edf4f5}
+#workspace #pick-symbol {padding:0 6px;margin-left:-4px}
+#workspace #move-notice:not([hidden]) {position:absolute;top:64px;left:16px;z-index:2;background:white;padding:6px}
+#workspace .inspector {border:0;border-top:1px solid var(--edge-ui);border-radius:0;padding:10px 16px;align-items:center;min-height:46px;gap:12px}
+#workspace #graph-count {display:block;white-space:nowrap;color:#607480;font-size:11px;font-weight:500;letter-spacing:0}
+#first-person {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;border-radius:8px;white-space:nowrap}
+#create-project {width:min(400px,94vw);border:0;border-radius:14px;padding:24px;color:var(--ink)}
+#create-project h2 {margin:0 0 20px}
+#create-project input {width:100%;padding:10px;margin:8px 0 24px;border:1px solid #bccbd0;border-radius:6px}
+#create-project footer {display:flex;justify-content:end;gap:8px}
+#create-project button {padding:10px 16px;border-radius:6px}
+#create-project::backdrop {background:#112d3c55}
+@media(max-width:1000px){
+ .app-header .brand div,#workspace #graph-count {display:none}
+ .app-header .brand {padding-right:0;border:0}
+ body .app-header {gap:10px;padding:0 10px}
+ #workspace .preview-heading {padding:0 8px}
+ #workspace .history {display:none}
+}
+@media(max-width:760px){
+ body {--bar:96px;--rail:52px}
+ body .app-header {display:flex;flex-wrap:wrap;align-content:center;gap:6px 8px}
+ .app-header .brand {display:none}
+ .app-header .searchbox {order:4;width:100%;height:34px}
+ .app-header .header-actions {display:flex;gap:4px}
+ .app-header .export-menu summary,.app-header #cloud-account,#cloud-quick-save {min-width:0;font-size:12px;padding:0 8px;height:32px;min-height:32px}
+ #cloud-quick-save svg,.export-menu summary svg {display:none}
+ #workspace {flex-direction:column-reverse!important}
+ #rail {flex-direction:row;padding:2px 4px;gap:1px;border-top:1px solid var(--edge-ui);border-right:0}
+ #rail button {min-height:44px;gap:3px;font-size:10px}
+ #rail svg {width:18px;height:18px}
+ #workspace .sidepanel,#workspace .editor {position:absolute;inset:0 0 var(--rail);height:auto;z-index:7;border:0}
+ body[data-panel=code] #workspace #splitter {display:none}
+ #workspace .preview-heading {height:46px}
+ #workspace #add-person {padding:0 8px}
+ #workspace #add-person span {display:none}
+ #workspace .arrange button {padding:0 6px;font-size:11px}
+ #workspace .inspector {padding:6px 10px;min-height:36px}
+ #workspace .map-scope button {font-size:11px;padding:0 7px}
+ #workspace #layer-menu summary {padding:0 7px}
+ #workspace .preview {min-height:0}
+ #workspace #layer-menu .layer-pop {right:-38px}
+}
+
+.app-header .header-center {border:0;padding:0}
+#rail #code-mode::before,.app-header .export-menu summary::before {display:none}
+#rail #code-mode[aria-pressed=false] {background:transparent;color:#536672}
+#rail #new span,#rail #open span {display:inline}
+.sidepanel .dismiss {border:0}
+#workspace .canvas-top {background:none;border:0;padding:0;box-shadow:none}
+#workspace #viewport {margin-top:58px}
+#workspace .canvas-wrap {background-color:#f7f9fa}
+#workspace #canvas>svg>rect:first-of-type[fill="#fff"] {fill:transparent}
+#workspace .preview-heading {display:flex;flex-wrap:nowrap;align-items:center}
+#workspace .map-scope {width:auto;flex:none}
+#workspace .preview-actions {width:auto;flex:none}
+#workspace .preview-heading button {white-space:nowrap}
+@media(max-width:760px){
+ #workspace .preview-heading {flex-direction:row;justify-content:space-between}
+ #workspace .preview-actions {justify-content:end}
+ #workspace #add-person {min-width:32px;justify-content:center}
+ #workspace #viewport {margin-top:52px}
+}
+
+#workspace #explore-tool svg {width:20px;height:20px}
+.map-expanded #workspace #explore-tool {display:flex;align-items:center;gap:6px}
+.map-expanded #workspace .searchbox {display:flex;width:min(25vw,320px)}
+.map-expanded #workspace .searchbox input {min-width:0;width:100%}
+@media(max-width:1000px){
+ .map-expanded #workspace #explore-tool span {display:none}
+ #workspace .arrange button {padding-inline:6px}
+}
+@media(max-width:760px){
+ .map-expanded #workspace .preview-heading {height:94px;align-items:start;padding-top:6px}
+ .map-expanded #workspace .searchbox {position:absolute;top:49px;left:8px;right:8px;width:auto}
+ .map-expanded #workspace #explore-tool {padding:3px}
+ #workspace .editor {overflow:auto}
+ #workspace .editor .source {min-height:145px}
+}
+@media(max-width:360px){
+ #workspace .map-scope button::before {display:none}
+ .app-header #draft-state {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+
+#templates #presets {order:1;flex:none;padding:0 12px 10px}
+#presets input {width:100%;border:1px solid var(--edge-ui);padding:10px;border-radius:7px}
+#templates .sample-label {order:2;flex:1;min-height:0;margin:0 6px;border:0;display:block}
+#templates .sample-label span {display:none}
+#templates #examples {height:100%;max-width:none;padding:0;background:white;border:0;font:13px "Segoe UI",sans-serif}
+#examples option {padding:12px 8px;white-space:normal;border-radius:6px;color:var(--ink)}
+#examples option:hover {background:#eff5f6}
+#examples option:checked {background:var(--soft);color:var(--accent)}
+#review-code {background:#f2f5f6;color:#435965;border:0;border-radius:6px;font-size:11px;white-space:nowrap;padding:6px}
+body[data-panel=code] #review-code {display:none}
+@media(max-width:760px){#workspace .inspector:has(#edit-person) #review-code {display:none}}
+
+#workspace .canvas-wrap {isolation:isolate}
+#workspace #review-code:hover {color:var(--accent);background:var(--soft)}
+#rail button:focus-visible,#roster button:focus-visible {outline-offset:-2px}
+@media(max-width:1000px){
+ #workspace .history {display:flex;gap:0}
+ #workspace .history button {width:28px;min-width:24px;padding:4px}
+}
+@media(max-width:430px){
+ #workspace .preview-actions {gap:3px}
+ #workspace .map-scope button::before {display:none}
+ .map-expanded #workspace .history {display:none}
+}
+@media(max-width:360px){
+ #workspace .history {display:none}
+}

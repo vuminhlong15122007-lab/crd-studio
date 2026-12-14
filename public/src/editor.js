@@ -675,14 +675,14 @@ function toggleMap(){
  expand.setAttribute('aria-label',text)
  expand.title=text
  expand.textContent=expanded?'×':'⛶'
- $('code-mode').textContent=expanded?'Hiện mã':'Ẩn mã'
- $('code-mode').setAttribute('aria-pressed',String(!expanded))
+
+
  if(expanded)viewport.focus()
  else expand.focus()
  fit()
 }
 expand.onclick=toggleMap
-$('code-mode').onclick=toggleMap
+
 window.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&!$('person-dialog').open&&document.body.classList.contains('map-expanded')&&!event.defaultPrevented)toggleMap()
 })

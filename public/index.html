@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123a35"><link rel="icon" href="studio.svg"><meta name="description" content="Tạo sơ đồ quan hệ nhân vật, gia phả và tổ chức. Kéo nối thẻ, tìm nhân vật, chỉnh mã CRD và xuất sơ đồ ngay trên trình duyệt."><title>CRD Studio · Sơ đồ quan hệ nhân vật</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="studio-ui.css"><link rel="stylesheet" href="cloud.css"></head>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123a35"><link rel="icon" href="studio.svg"><meta name="description" content="Tạo sơ đồ quan hệ nhân vật, gia phả và tổ chức. Kéo nối thẻ, tìm nhân vật, chỉnh mã CRD và xuất sơ đồ ngay trên trình duyệt."><title>CRD Studio · Sơ đồ quan hệ nhân vật</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="studio-ui.css"><link rel="stylesheet" href="cloud.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="forms.css"></head>
 <body data-tab="editor">
 <section popover="auto" id="symbol-picker" aria-label="Chọn ký hiệu quan hệ">
  <header><strong>Ký hiệu quan hệ</strong><button id="close-symbols" type="button" aria-label="Đóng bảng ký hiệu">×</button></header>
@@ -39,10 +39,14 @@
 <header class="app-header">
  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.2 8.3l3.5 7M16.8 7.6l-3.5 8M7.7 6.8l8.6-.6"/></svg></span><div><strong>CRD Studio</strong></div></div>
  <div class="header-center"><div><strong id="project-name">Sơ đồ mới</strong></div><span id="draft-state" class="draft-state">Làm việc ngoại tuyến</span></div>
- <div class="header-actions"><button id="new" aria-label="Dự án mới" class="head-button">＋ <span>Dự án mới</span></button><button id="open" class="head-button"><svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Mở tệp</button><input type="file" id="file" accept=".crd,text/plain" hidden><button id="save" class="save-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3zm3 0v6h8V3M8 21v-8h8v8"/></svg> Lưu .crd</button><button type="button" id="cloud-account" class="head-button" aria-haspopup="dialog">Đăng nhập</button></div>
+ <div class="header-actions"><button id="new" aria-label="Dự án mới" class="head-button">＋ <span>Dự án mới</span></button><button id="open" class="head-button"><svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>Mở tệp</button><input type="file" id="file" accept=".crd,text/plain" hidden><button id="save" class="save-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3zm3 0v6h8V3M8 21v-8h8v8"/></svg> Lưu .crd</button><button id="cloud-quick-save" title="Lưu lên đám mây (Ctrl+Shift+S)">Lưu</button><button type="button" id="cloud-account" class="head-button" aria-haspopup="dialog">Đăng nhập</button></div>
 </header>
 <nav class="tabs" aria-label="Vùng làm việc"><button type="button" id="show-editor">Mã nguồn</button><button type="button" id="show-preview">Sơ đồ</button></nav>
 <main id="workspace">
+<nav id="rail" aria-label="Công cụ dự án"><button id="directory-toggle">Danh sách</button><button id="templates-toggle">Mẫu</button></nav>
+<aside id="directory" class="sidepanel"><header>Danh sách<button class="dismiss" aria-label="Đóng danh sách">×</button></header><nav><button id="people-filter">Nhân vật</button><button id="org-filter">Tổ chức</button></nav><div id="roster"></div><footer><button id="create-entry">＋ Thêm nhân vật</button></footer></aside>
+<aside id="templates" class="sidepanel"><header>Thư viện mẫu<button class="dismiss" aria-label="Đóng thư viện">×</button></header><div id="presets"></div></aside>
+<dialog id="create-project"><form><h2>Dự án mới</h2><label>Tên sơ đồ<input required maxlength="100" placeholder="Nhập tên sơ đồ" autofocus></label><footer><button type="button">Hủy</button><button class="primary">Tạo dự án</button></footer></form></dialog>
 <section class="editor" aria-label="Trình soạn mã">
  <div class="panel-heading"><div><div class="eyebrow">BIÊN TẬP DỮ LIỆU</div><h1>Mã sơ đồ</h1><p>Chỉnh mã hoặc nối thẻ trên bản đồ</p></div><span class="file-badge">.CRD</span></div>
  <div class="editor-toolbar"><label class="sample-label"><span>MẪU</span><select id="examples" aria-label="Chọn mẫu"></select></label><div class="history"><button id="undo" aria-label="Hoàn tác" title="Hoàn tác"><svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg></button><button id="redo" aria-label="Làm lại" title="Làm lại"><svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v3"/></svg></button></div></div>
@@ -60,4 +64,4 @@
 </section></main>
 <script src="examples.js"></script><script src="src/language.js"></script><script src="src/svg.js"></script><script src="src/layout.js"></script><script src="src/compile.js"></script><script src="src/export.js"></script><script src="src/editor.js"></script><script src="src/manual.js"></script><script src="src/workspace.js"></script><script src="src/explore.js"></script>
 <script src="src/cloud-api.js"></script><script src="src/cloud.js"></script>
-</body></html>
+<script src="src/studio.js"></script></body></html>
