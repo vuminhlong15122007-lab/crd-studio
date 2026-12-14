@@ -268,4 +268,7 @@ new MutationObserver(placeDetail).observe(detail,{childList:true})
 new MutationObserver(placeDetail).observe(document.body,{attributeFilter:['class','data-panel']})
 placeDetail()
 update(api.current)
+// Fit after the rail and the directory have taken their final widths.
+placeTools()
+if(api.current)$('fit').click()
 })()

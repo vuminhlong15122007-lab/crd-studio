@@ -294,7 +294,7 @@ function scheduleLandmarks(){
 }
 // Aggregate actual memberships only. Unassigned characters stay in a separate
 // bucket. Multiple affiliations remain inspectable in their respective groups.
-let showRaw=false
+let showRaw=true
 function groupOverview(w,h){
  if(showRaw)return false
  const frames=current.layout.frames
@@ -494,6 +494,10 @@ function drawLandmarks(){
  canvas.classList.toggle('cluster-summary',summary)
  if(summary)canvas.style.setProperty('--trunk-width',(1.4/scale)+'px')
  canvas.classList.toggle('map-scale',!!scale&&scale<.4)
+ if(scale&&scale<.4){
+  canvas.style.setProperty('--overview-line',Math.min(16,Math.max(2.5,.76/scale))+'px')
+  canvas.style.setProperty('--overview-hit',Math.min(40,4/scale)+'px')
+ }
  if(current&&labelsToggle.checked&&!activeLayer)showNeighbors(w,h)
  if(!current||!labelsToggle.checked||!scale||scale>.52||current.layout.boxes.length<16||w<200||h<150||activeLayer)return
  const m=canvas.querySelector('svg g[transform]')?.transform.baseVal.getItem(0)?.matrix
@@ -544,6 +548,8 @@ function drawLandmarks(){
   const caption=document.createElement('strong')
   caption.textContent='Tổ chức và nhóm'
   nav.append(caption)
+  const groupToggle=landmarks.querySelector('.back-groups')
+  if(groupToggle)nav.append(groupToggle)
   const row=document.createElement('div')
   let startX,startScroll
   row.onpointerdown=e=>{startX=e.clientX;startScroll=row.scrollLeft}
@@ -579,7 +585,7 @@ function drawLandmarks(){
  }
 
 }
-labelsToggle.onchange=()=>{showRaw=false;scheduleLandmarks()}
+labelsToggle.onchange=()=>{showRaw=true;scheduleLandmarks()}
 const compactRoute=$('compact-thorough')
 compactRoute.onchange=()=>{
  $('thorough').checked=compactRoute.checked
@@ -701,8 +707,9 @@ async function build(){
   state.textContent='Đang xếp sơ đồ lớn…'
   const options={reuse,view:$('view').value||undefined,thorough:$('thorough').checked,collapsed:[...collapsed]}
   try{
-   if(!options.thorough&&!options.view&&!options.collapsed.length&&source===examples[selectedExample]){
-    options.routeSeed=routeSeeds.get(selectedExample)
+   if(!options.view&&!options.collapsed.length&&source===examples[selectedExample]){
+    const seed=routeSeeds.get(selectedExample)
+    if(!options.thorough||seed?.thorough)options.routeSeed=seed
    }
    result=await backgroundBuild(source,options,new Set(urls.filter(url=>portraitCache.get(url))))
    if(!result)return
@@ -779,7 +786,7 @@ function smallView(svg,w,h){
  return {scale:k,x:(w-bw*k)/2-(ox+m.e)*k,y:(h-52-bh*k)/2-(oy+m.f)*k}
 }
 function fit(){
- showRaw=false
+ showRaw=true
  if(canvas.classList.contains('has-selection')){
   clearSelection()
   details.textContent='Chọn nhân vật hoặc đường nối để xem thông tin.'
@@ -1898,8 +1905,10 @@ $('scope-local').onclick=()=>{
  else armLocal(true)
 }
 $('scope-all').onclick=()=>{
+ showRaw=true;scheduleLandmarks()
  armLocal(false)
  if(localMap.open)localMap.close()
+ if(current?.plan.dense){if(activeLayer)highlightLayer('');fit()}
  if(focusedId){clearSelection();details.textContent='Chọn nhân vật hoặc đường nối để xem thông tin.'}
 }
 window.addEventListener('keydown',e=>{

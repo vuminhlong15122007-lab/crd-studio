@@ -303,3 +303,15 @@ body .app-header {gap:14px;padding:0 18px}
 #workspace .preview-heading .arrange #connect-cards {max-width:165px;overflow:hidden;text-overflow:ellipsis}
 #workspace #layer-label {max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){#workspace #layer-label{max-width:52px}}
+/* All diagram wires remain present at overview scale. */
+#canvas.map-scale:not(.cluster-summary) [data-wire] {stroke-width:var(--overview-line,2.5px)}
+#canvas.map-scale:not(.cluster-summary) [data-edge-id].related [data-wire],
+#canvas.map-scale:not(.cluster-summary) [data-edge-id]:hover [data-wire] {stroke-width:calc(2 * var(--overview-line,2.5px))}
+#canvas.map-scale:not(.cluster-summary) [data-edge-hit] {stroke-width:var(--overview-hit,13px)}
+#canvas.map-scale:not(.cluster-summary) [data-ui-card] > rect:first-of-type {stroke:#607e88;vector-effect:non-scaling-stroke;stroke-width:.75px}
+#canvas.map-scale:not(.cluster-summary) [data-ui-card].selected > rect:first-of-type {stroke:#007568;stroke-width:2px}
+@container (max-width:490px){
+ #viewport .back-groups {right:8px;bottom:54px}
+}
+#viewport .atlas-nav>.back-groups{position:static;float:right;margin:-4px 0 4px;padding:4px 8px}
+#viewport .atlas-nav>div{clear:both}

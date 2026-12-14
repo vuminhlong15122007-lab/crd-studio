@@ -26,7 +26,14 @@ const neighborhoodProfiles={
  19:{gap:64,aspect:1.45,crossingPenalty:480},
  20:{gap:128,aspect:2,crossingPenalty:360},
  21:{gap:96,aspect:1.5,crossingPenalty:960},
- 22:{gap:128,aspect:2,crossingPenalty:960,passes:2}
+ 22:{gap:128,aspect:2,crossingPenalty:960,passes:2},
+ 23:{gap:80,aspect:1.6,passes:3},
+ 24:{gap:112,aspect:2,passes:3},
+ 25:{gap:128,aspect:2,passes:2},
+ 26:{gap:96,aspect:1.45,passes:2},
+ 27:{gap:80,aspect:1.6,passes:3},
+ 28:{gap:128,aspect:1.75,passes:3},
+ 29:{gap:96,aspect:1.25,passes:2}
 }
 const orientation=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
 // A cousin link is redundant only when both distinct parent branches are visible.
@@ -366,7 +373,7 @@ function place(p,options){
   structural.get(a).add(b);structural.get(b).add(a)
  }
  for(const [id,links] of neighbors)for(const b of links)
-  if(compact ? (!constrained.has(id)&&!constrained.has(b) ||
+  if(compact ? (!(options.strategy===23||options.strategy===24||options.strategy>=27)&&!constrained.has(id)&&!constrained.has(b) ||
     options.strategy<13 && (neighbors.get(id).size===1&&!constrained.has(id)||neighbors.get(b).size===1&&!constrained.has(b)))
     : (!constrained.has(id)||!constrained.has(b))){
    structural.get(id).add(b);structural.get(b).add(id)
@@ -1003,7 +1010,7 @@ function place(p,options){
   }
   // Revisit early choices once all neighbors have coordinates. Move a whole
   // pack at a time, keeping internal ranks and organization bounds intact.
-  if((profile?.passes||p.dense)&&packs.length<=(p.dense?120:80)&&links.length<=(p.dense?240:200)){
+  if((profile?.passes||p.dense)&&packs.length<=(p.dense?120:80)&&links.length<=(p.dense?320:200)){
    const order=placed.map(o=>o.id)
    for(let pass=0;pass<(profile?.passes||2);pass++){
     let changed=false
@@ -1070,6 +1077,58 @@ function place(p,options){
    const [x,y]=origins[i]=point
    placed.push({id:i,x,y,w:g.w,h:g.h})
    left=Math.min(x,left);right=Math.max(x+g.w,right);top=Math.min(y,top);bottom=Math.max(y+g.h,bottom)
+  }
+  if(p.dense&&strategy>=25&&packs.length<=160&&links.length<=360){
+   // Optimize entire family/organization units. Endpoints stay attached to
+   // their actual cards, even when a unit spans several generations.
+   const segments=links.map(({a,b,u,v})=>({a,b,ax:center(u),ay:middle(u),bx:center(v),by:middle(v)}))
+   const incident=packs.map((_,i)=>segments.filter(s=>s.a===i||s.b===i))
+   const fixed=packs.map((_,i)=>segments.filter(s=>s.a!==i&&s.b!==i))
+   let seed=strategy*31337
+   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+   const xy=origins.map(pos=>pos.slice())
+   function estimate(i,x,y){
+    let score=0
+    for(const e of incident[i]){
+     const rev=e.b===i,j=rev?e.a:e.b
+     const ax=x+(rev?e.bx:e.ax),ay=y+(rev?e.by:e.ay)
+     const bx=xy[j][0]+(rev?e.ax:e.bx),by=xy[j][1]+(rev?e.ay:e.by)
+     const dx=bx-ax,dy=by-ay
+     score+=Math.abs(dx)+Math.abs(dy)+.45*Math.min(Math.abs(dx),Math.abs(dy))
+     for(const f of fixed[i]){
+      const cx=xy[f.a][0]+f.ax,cy=xy[f.a][1]+f.ay
+      const ex=xy[f.b][0]+f.bx,ey=xy[f.b][1]+f.by
+      if(Math.max(ax,bx)<=Math.min(cx,ex)||Math.min(ax,bx)>=Math.max(cx,ex)||
+         Math.max(ay,by)<=Math.min(cy,ey)||Math.min(ay,by)>=Math.max(cy,ey))continue
+      if(orientation(ax,ay,bx,by,cx,cy)*orientation(ax,ay,bx,by,ex,ey)<0&&
+         orientation(cx,cy,ex,ey,ax,ay)*orientation(cx,cy,ex,ey,bx,by)<0)score+=3400
+     }
+    }
+    return score
+   }
+   const n=packs.length,steps=n*170,clearance=strategy>=28?208:144
+   for(let k=0;k<steps;k++){
+    const i=Math.floor(random()*n),g=packs[i],t=1-k/steps
+    if(!incident[i].length)continue
+    const [x,y]=xy[i],radius=320+2300*t
+    let u=snap(x+radius*(2*random()-1)),v=snap(y+radius*(2*random()-1))
+    if(random()<.22){
+     const link=adj[i][Math.floor(random()*adj[i].length)],o=xy[link.other]
+     if(random()<.5)u=snap(o[0]+center(link.v)-center(link.u))
+     else v=snap(o[1]+middle(link.v)-middle(link.u))
+    }
+    if(u<left-256||u+g.w>right+256||v<top-256||v+g.h>bottom+256)continue
+    let valid=true
+    for(let j=0;j<n;j++)if(j!==i){
+     const [a,b]=xy[j]
+     if(u<a+packs[j].w+clearance&&u+g.w+clearance>a&&v<b+packs[j].h+clearance&&v+g.h+clearance>b){valid=false;break}
+    }
+    if(!valid)continue
+    const delta=estimate(i,u,v)-estimate(i,x,y)
+    if(delta<=0||random()<Math.exp(-delta/(1200*t*t)))xy[i]=[u,v]
+   }
+   for(let i=0;i<n;i++)origins[i]=xy[i]
+   left=Math.min(...xy.map(a=>a[0]));top=Math.min(...xy.map(a=>a[1]))
   }
   return origins.map(([x,y])=>[x-left+160,y-top+160])
  }

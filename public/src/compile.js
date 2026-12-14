@@ -181,7 +181,7 @@ function route(p,l,report,patch){
   return {outside,within,access}
  }
  const densityCost=l.pass?1200:l.variant!==undefined?360:l.strategy===13||l.strategy>=15?240:l.strategy?95:24
- const cost=b=>refining||p.dense?wires.count(b,perpendicularCrossing)*1600:wires.count(b)*densityCost
+ const cost=b=>refining||p.dense?wires.count(b,perpendicularCrossing)*(l.densePolish?5200:1600):wires.count(b)*densityCost
  function register(r,includeMarks=true){
   routes.push(r)
   indexRoute(r)
@@ -222,7 +222,7 @@ function route(p,l,report,patch){
   if(Array.isArray(b))return [fixed(b)]
   const frame=b.kind==='branch'||b.kind==='organization'
   if(!refining&&!p.dense)return sides.flatMap(side=>frame?[port(b,side),port(b,side,-64),port(b,side,64)]:[port(b,side)]).filter(Boolean)
-  const offsets=p.dense?[0,-80,80,-144,144]:[0,-32,32,-64,64]
+  const offsets=l.densePolish&&refining?[0,-32,32,-64,64,-112,112,-176,176,-256,256,-352,352]:p.dense?[0,-80,80,-144,144]:[0,-32,32,-64,64]
   const unique=new Map()
   for(const side of sides)for(const bias of offsets){
    const endpoint=port(b,side,bias)
@@ -294,11 +294,17 @@ function route(p,l,report,patch){
   const indexOf=port=>port.exit[1]/16*cols+port.exit[0]/16
   const targets=new Map(ends.map(e=>[indexOf(e),e]))
   const [tx,ty]=ends[0].exit
+  const xMin=Math.min(...ends.map(end=>end.exit[0])),xMax=Math.max(...ends.map(end=>end.exit[0]))
+  const yMin=Math.min(...ends.map(end=>end.exit[1])),yMax=Math.max(...ends.map(end=>end.exit[1]))
+  const optimize=l.densePolish===true
+  const crossingCost=optimize?2400:540
   let count=0
   function offer(i,from,g){
    if(g>=cost[i]||slot[i]===-2)return
    prev[i]=from;cost[i]=g
-   key[i]=g+1.4*(Math.abs((i%cols)*16-tx)+Math.abs(Math.floor(i/cols)*16-ty))
+   const x=(i%cols)*16,y=Math.floor(i/cols)*16
+   const remaining=optimize?Math.max(xMin-x,0,x-xMax)+Math.max(yMin-y,0,y-yMax):Math.abs(x-tx)+Math.abs(y-ty)
+   key[i]=g+(optimize?1.45:1.4)*remaining
    let j=slot[i]<0?count++:slot[i]
    while(j){
     const up=(j-1)>>1,node=heap[up]
@@ -336,7 +342,7 @@ function route(p,l,report,patch){
     if(n<cols||n>=size-cols||n%cols===0||n%cols===cols-1||slot[n]===-2)continue
     if(outsideMask[n]||mask[n]&(Math.abs(d)===1?1:2))continue
     if((outsideMask[i]||mask[i])&&last&&last!==d)continue
-    const g=cost[i]+16+(last&&last!==d?144:0)+(mask[n]?540:0)
+    const g=cost[i]+16+(last&&last!==d?144:0)+(mask[n]?crossingCost:0)
     if(g<cost[n])offer(n,i,g)
    }
   }
@@ -850,7 +856,10 @@ function route(p,l,report,patch){
  const movable=[]
  const saveBaseline=!!patch?.capture&&p.network
  for(const group of queue){
-  const r=ordinary(group)
+  refining=!!l.gridFirst&&group[0].module!=='M1'
+  let r=ordinary(group)
+  if(refining&&!r){refining=false;r=ordinary(group)}
+  refining=false
   if((!l.refineRoutes&&!saveBaseline)||!r||r.clusterTrunk||group.some(edge=>edge.module==='M1'))continue
   const endpoints=[get(group[0].from[0]),get(group[0].to[0])]
   if(endpoints.every(box=>!box.fan&&!box.cluster))movable.push(r)
@@ -874,13 +883,17 @@ function route(p,l,report,patch){
    }
    return count
   }
-  for(let pass=0;pass<4;pass++){
+  const passes=l.densePolish?5:4
+  for(let pass=0;pass<passes;pass++){
+   const simplifyOnly=pass===passes-1
    const trials=movable.map((r,i)=>({r,i,crossings:countCrossings(r)}))
-    .filter(t=>pass===3?t.r.points.length>=5:t.crossings>0).sort((a,b)=>pass===3?b.r.points.length-a.r.points.length:b.crossings-a.crossings).slice(0,p.dense?(l.deepSearch?140:64):32)
+    .filter(t=>simplifyOnly?t.r.points.length>=5:t.crossings>0)
+    .sort((a,b)=>simplifyOnly?b.r.points.length-a.r.points.length:b.crossings-a.crossings)
+    .slice(0,p.dense?(l.densePolish?(pass===1?movable.length:72):l.deepSearch?140:64):32)
    let improved=false
    for(const {r,i} of trials){
     const before=countCrossings(r)
-    if(!before&&pass!==3)continue
+    if(!before&&!simplifyOnly)continue
     const at=routes.indexOf(r)
     routes.splice(at,1)
     const origin=r.points[0].join(),destination=r.points.at(-1).join()
@@ -906,7 +919,7 @@ function route(p,l,report,patch){
      for(const block of blocks)if(block.owner===r)indexBlock(block,1)
     }
    }
-   if(!improved&&pass<2)pass=2
+   if(!improved&&pass<passes-2)pass=passes-2
   }
  }
 }
@@ -1465,7 +1478,7 @@ function* candidates(source,options={}){
  const complex=plan.families.some(f=>f.types.length>1)&&plan.teachers.length
  const strategies=options.strategy!==undefined?[options.strategy]:highFanout?[9,10,8,6,7,1,5,0]:plan.edges.length>30?[8,6,7,1,5,0,9,10]:[0,1,2,3,4,5,9,10]
  if(complex&&!highFanout){strategies.sort((a,b)=>Number(b===9)-Number(a===9))}
- if(options.strategy===undefined&&plan.network)strategies.unshift(...(plan.dense?[20,16,15]:[15,16,13,14,11]))
+ if(options.strategy===undefined&&plan.network)strategies.unshift(...(plan.dense?[20,16,15,25,26,27]:[15,16,13,14,11]))
  const tested=new Set()
  const active=strategies.map(strategy=>({strategy}))
  if(plan.edges.length<=30&&options.strategy===undefined)for(let variant=0;variant<12;variant++)active.push({strategy:1,variant})
@@ -1473,7 +1486,7 @@ function* candidates(source,options={}){
  // Preserve the ordinary search prefix so a deeper run cannot lose its result.
  // Replay routes only when placement, text metrics, edges and audit still agree.
  const seed=options.routeSeed
- if(seed&&!options.thorough&&!options.collapsed?.length&&!options.view){
+ if(seed&&(!options.thorough||seed.thorough)&&!options.collapsed?.length&&!options.view){
   try{
    const {strategy,variant,pass,adjacentMentors,deepSearch,refineRoutes}=seed
    const layout=C.place(plan,{...options,strategy,variant,pass,adjacentMentors,spacing:strategy===10?1.35:1})
@@ -1514,15 +1527,23 @@ function* candidates(source,options={}){
   // Additional searches must not replace the standard run's best candidate.
   if(phase===4){
    const {layout,warnings}=winner
-   if(plan.dense||!options.thorough||warnings.length||layout.audit.errors.length||!layout.audit.crossings.length)break
+   if(!options.thorough||warnings.length||layout.audit.errors.length||!layout.audit.crossings.length)break
    active.length=0
-   if(options.strategy===undefined&&plan.network){
+   if(plan.dense){
+    if(options.strategy!==undefined)break
+    // Keep the standard winner unless a complete, audited trial improves it.
+    for(const strategy of [25,26,27,28,29]){
+     if(strategy!==layout.strategy)active.push({strategy,refineRoutes:true,densePolish:true})
+    }
+    active.push({strategy:layout.strategy,refineRoutes:true,densePolish:true,gridFirst:true})
+    if(layout.audit.crossings.length>plan.edges.length)active.push({strategy:27,refineRoutes:true,densePolish:true,gridFirst:true})
+   }else if(options.strategy===undefined&&plan.network){
     if(plan.frames.length&&plan.edges.length<=140)active.push({strategy:20,refineRoutes:true})
     const refineRoutes=plan.edges.length<=180
     active.push({strategy:17,refineRoutes},{strategy:18,refineRoutes})
     if(refineRoutes&&(!plan.frames.length||plan.edges.length>140))active.push({strategy:21,refineRoutes})
    }
-   for(const pass of [3,1,2,4,5,6])active.push({strategy:layout.strategy,variant:layout.variant,pass,adjacentMentors:layout.adjacentMentors})
+   if(!plan.dense)for(const pass of [3,1,2,4,5,6])active.push({strategy:layout.strategy,variant:layout.variant,pass,adjacentMentors:layout.adjacentMentors})
   }
   // Spend the wider path search only on the best valid placement.
   if(phase===3){
@@ -1532,7 +1553,7 @@ function* candidates(source,options={}){
    active.length=0
    active.push({strategy:layout.strategy,variant:layout.variant,pass:layout.pass,adjacentMentors:layout.adjacentMentors,refineRoutes:true})
   }
-  for(const {strategy,variant,pass,refineRoutes,adjacentMentors=options.adjacentMentors} of active){
+  for(const {strategy,variant,pass,refineRoutes,densePolish,gridFirst,adjacentMentors=options.adjacentMentors} of active){
   if(!phase&&strategy<11&&winner?.layout.strategy>=11&&!winner.warnings.length&&!winner.layout.audit.errors.length)break
   if(!phase&&(strategy===9||strategy===10)&&winner&&!winner.warnings.length&&!winner.layout.audit.errors.length)continue
   const spacing=strategy===10?1.35:1
@@ -1543,18 +1564,20 @@ function* candidates(source,options={}){
   layout.pass=pass||0
   layout.deepSearch=phase===3
   layout.refineRoutes=!!refineRoutes
+  layout.densePolish=!!densePolish||plan.dense&&phase===2
+  layout.gridFirst=!!gridFirst
   tested.add(positionKey)
   layout.view=plan.view
   const warnings=[]
   const baselineKey=JSON.stringify([strategy,variant,layout.pass,!!adjacentMentors])
-  const previous=refineRoutes&&winner?.baselineKey===baselineKey&&!winner.warnings.length&&!winner.layout.audit.errors.length
+  const previous=refineRoutes&&!gridFirst&&winner?.baselineKey===baselineKey&&!winner.warnings.length&&!winner.layout.audit.errors.length
    ? winner.baseline : null
   const baseline=C.route(plan,layout,(...args)=>warnings.push(args),{baseline:previous,capture:true})
   const inspected=layout.audit=audit(layout,plan)
   const score=routeScore(layout,inspected,warnings)
   scores.push({strategy,variant,pass,deepSearch:layout.deepSearch,refineRoutes:!!refineRoutes,score,crossings:inspected.crossings.length})
-  const improve=phase&&winner&&!warnings.length&&!inspected.errors.length&&inspected.crossings.length<winner.layout.audit.crossings.length
-  if(!winner||improve||score<winner.score&&((!phase&&!layout.rescued)||winner.warnings.length||winner.layout.audit.errors.length||inspected.crossings.length<=winner.layout.audit.crossings.length))winner={layout,warnings,score,baseline,baselineKey}
+  const improve=(phase||plan.dense)&&winner&&!warnings.length&&!inspected.errors.length&&inspected.crossings.length<winner.layout.audit.crossings.length
+  if(!winner||improve||score<winner.score&&((!phase&&!plan.dense&&!layout.rescued)||winner.warnings.length||winner.layout.audit.errors.length||inspected.crossings.length<=winner.layout.audit.crossings.length))winner={layout,warnings,score,baseline,baselineKey}
   if(!inspected.errors.length&&!warnings.length){
    if(!inspected.crossings.length&&strategy>0&&strategy!==9)break
    if(!phase&&highFanout&&strategy===9&&!pass)break
