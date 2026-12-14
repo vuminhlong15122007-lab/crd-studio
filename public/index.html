@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123a35"><link rel="icon" href="studio.svg"><meta name="description" content="Tạo sơ đồ quan hệ nhân vật, gia phả và tổ chức. Kéo nối thẻ, tìm nhân vật, chỉnh mã CRD và xuất sơ đồ ngay trên trình duyệt."><title>CRD Studio · Sơ đồ quan hệ nhân vật</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="explore.css"></head>
+<body data-tab="editor">
+<section popover="auto" id="symbol-picker" aria-label="Chọn ký hiệu quan hệ">
+ <header><strong>Ký hiệu quan hệ</strong><button id="close-symbols" type="button" aria-label="Đóng bảng ký hiệu">×</button></header>
+ <input type="search" id="symbol-query" placeholder="Tìm tên hoặc mã quan hệ…" aria-label="Tìm ký hiệu">
+ <button type="button" id="ask-symbol">Chọn loại và thuộc tính sau khi nối</button>
+ <div id="quick-symbols"></div>
+</section>
+<button id="link-port" hidden title="Kéo sang thẻ khác để tạo quan hệ" aria-label="Kéo để tạo quan hệ">+</button>
+<svg id="link-wire" aria-hidden="true" hidden><path fill="none" stroke="#087962" stroke-width="3" stroke-dasharray="7 4"/><circle r="5" fill="#087962"/></svg>
+<dialog id="link-dialog" aria-labelledby="link-title">
+<form id="link-form">
+<h2 id="link-title">Tạo quan hệ</h2>
+<div id="link-list" aria-label="Các quan hệ trên đường nối"></div>
+<div class="link-pair"><strong id="link-from"></strong><button type="button" id="link-swap" title="Đảo chiều" aria-label="Đảo chiều">→</button><strong id="link-to"></strong></div>
+<label>Loại quan hệ<select id="link-kind"></select></label>
+<button type="button" id="link-sample"></button><div id="link-fields"></div>
+<label>Mã CRD<output id="link-code"></output></label>
+<div id="link-error" role="alert"></div>
+<div id="link-confirm" role="alert" hidden></div>
+<footer><button type="button" id="link-delete" hidden>Xóa quan hệ</button><button type="button" id="link-cancel">Hủy</button><button type="submit" id="link-add">Thêm quan hệ</button></footer>
+</form></dialog>
+<dialog id="person-dialog" aria-labelledby="person-heading">
+<form id="person-form">
+<h2 id="person-heading">Thêm nhân vật</h2>
+<label id="person-kind-field">Loại thẻ<select id="person-kind">
+<option value="character">Nhân vật</option><option value="unknown">Người chưa rõ danh tính</option><option value="gap">Thế hệ chưa rõ</option><option value="organization">Tổ chức</option><option value="branch">Chi nhánh</option>
+</select></label>
+<div class="person-photo" id="person-photo"><img id="person-preview" alt="Ảnh nhân vật" hidden><div><label>Ảnh nhân vật<input type="file" id="person-file" accept="image/png,image/jpeg,image/webp"></label><button id="person-clear" type="button" hidden>Bỏ ảnh</button></div></div>
+<label id="person-name-field"><span id="person-name-label">Tên nhân vật</span><input id="person-name" required autocomplete="off" autofocus placeholder="Ví dụ, La Tiểu Hắc"></label>
+<div class="person-row"><label>Mã định danh<input id="person-id" required autocomplete="off"></label><label id="person-age-field">Tuổi<input type="number" min="0" step="1" id="person-age" placeholder="Chưa rõ"></label></div>
+<label id="person-title-field">Danh hiệu<input id="person-title" autocomplete="off"></label>
+<label id="person-gender-field" hidden>Giới tính<input id="person-gender" autocomplete="off" placeholder="Chưa rõ"></label>
+<label id="person-parent-field" hidden>Thuộc tổ chức hoặc chi nhánh<select id="person-parent"></select></label>
+<div id="person-error" role="alert"></div>
+<footer><button type="button" id="person-delete" hidden>Xóa thẻ</button><button type="button" id="person-cancel">Hủy</button><button id="person-save" type="submit">Thêm nhân vật</button></footer>
+</form></dialog>
+<header class="app-header">
+ <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.2 8.3l3.5 7M16.8 7.6l-3.5 8M7.7 6.8l8.6-.6"/></svg></span><div><strong>CRD Studio</strong><small>SƠ ĐỒ QUAN HỆ</small></div></div>
+ <div class="header-center"><span class="project-symbol">◇</span><div><span class="eyebrow">DỰ ÁN HIỆN TẠI</span><strong id="project-name">Sơ đồ mới</strong></div><span id="draft-state" class="draft-state">Làm việc ngoại tuyến</span></div>
+ <div class="header-actions"><button id="new" aria-label="Dự án mới" class="head-button">＋ <span>Dự án mới</span></button><button id="open" class="head-button">Mở tệp</button><input type="file" id="file" accept=".crd,text/plain" hidden><button id="save" class="save-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3zm3 0v6h8V3M8 21v-8h8v8"/></svg> Lưu .crd</button></div>
+</header>
+<nav class="tabs" aria-label="Vùng làm việc"><button type="button" id="show-editor">Mã nguồn</button><button type="button" id="show-preview">Sơ đồ</button></nav>
+<main id="workspace">
+<section class="editor" aria-label="Trình soạn mã">
+ <div class="panel-heading"><div><div class="eyebrow">BIÊN TẬP DỮ LIỆU</div><h1>Mã sơ đồ</h1><p>Chỉnh mã hoặc nối thẻ trên bản đồ</p></div><span class="file-badge">.CRD</span></div>
+ <div class="editor-toolbar"><label class="sample-label"><span>MẪU</span><select id="examples" aria-label="Chọn mẫu"></select></label><div class="history"><button id="undo" aria-label="Hoàn tác" title="Hoàn tác">↶</button><button id="redo" aria-label="Làm lại" title="Làm lại">↷</button></div></div>
+ <div class="code-title"><nav id="section-nav" aria-label="Đi tới khối mã" hidden><button type="button" data-section="characters" aria-label="Đi tới khối Nhân vật">Nhân vật</button><button type="button" data-section="organizations" aria-label="Đi tới khối Tổ chức">Tổ chức</button><button type="button" data-section="relationships" aria-label="Đi tới khối Quan hệ">Quan hệ</button></nav><button id="convert-blocks" type="button" hidden>Chuyển sang 3 khối</button><span id="line-count">1 dòng</span></div>
+ <div class="source"><pre id="lines" aria-hidden="true"></pre><textarea id="code" spellcheck="false" aria-label="Mã CRD"></textarea></div>
+ <div class="editor-bottom"><div class="editor-options"><label><input type="checkbox" id="auto" checked> Tự xem trước</label><label class="view-label">Hiển thị <select id="view"><option value="">Theo mã</option><option value="minimal">Tối giản</option><option value="standard">Tiêu chuẩn</option><option value="detail">Chi tiết</option></select></label></div><button id="build" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg> Dựng sơ đồ</button></div>
+ <details class="fold-control"><summary>Tổ chức và chi nhánh</summary><button type="button" id="add-organization">＋ Tổ chức</button><div id="frames"></div></details>
+ <div id="diagnostics" aria-live="polite"></div>
+</section>
+<div id="splitter" role="separator" aria-label="Điều chỉnh độ rộng vùng mã" aria-orientation="vertical" tabindex="0"></div>
+<section class="preview" aria-label="Bản xem sơ đồ">
+ <div class="preview-heading"><nav class="map-scope" aria-label="Phạm vi quan hệ"><button id="scope-all" aria-pressed="true">Toàn bản đồ</button><button id="scope-local" aria-pressed="false">Cục bộ</button></nav><div class="preview-actions"><button type="button" id="code-mode" aria-pressed="true">Ẩn mã</button><div class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="search" role="combobox" aria-controls="lookup-results" aria-expanded="false" aria-autocomplete="list" autocomplete="off" type="search" placeholder="Tìm tên, ID, tổ chức…" aria-label="Tìm nhân vật hoặc tổ chức"><datalist id="search-list"></datalist><div id="lookup-results" role="listbox" aria-label="Kết quả tìm kiếm" hidden></div></div><details class="export-menu"><summary>Xuất <span>⌄</span></summary><div class="menu"><button id="svg">Tải SVG</button><button id="png1">Tải PNG 1×</button><button id="png2">Tải PNG 2×</button><button id="print">In / Lưu PDF</button></div></details></div></div>
+ <div class="canvas-wrap"><div class="canvas-top"><div class="arrange"><button id="add-person" title="Thêm thẻ nhân vật, tổ chức hoặc chi nhánh" aria-label="Thêm thẻ">＋<span> Thêm thẻ</span></button><button id="connect-cards" aria-pressed="false" title="Kéo từ thẻ nguồn sang thẻ đích để tạo quan hệ">Nối thẻ</button><button type="button" id="pick-symbol" aria-label="Chọn ký hiệu để nối nhanh" title="Chọn ký hiệu để nối nhanh">⌄</button><button id="move-cards" aria-pressed="true" title="Bật hoặc tắt kéo thả thẻ">Kéo thẻ</button><button id="route-mode" type="button" aria-pressed="false" title="Chọn đường nối rồi kéo đoạn dây">Bẻ dây</button><button id="undo-position" title="Hoàn tác di chuyển" aria-label="Hoàn tác di chuyển" disabled>↶</button><button id="auto-position" title="Trở về bố cục tự động" disabled>Xếp lại</button></div><details id="layer-menu"><summary title="Làm nổi nhóm quan hệ"><span id="layer-label">Lớp</span> ▾</summary><div class="layer-pop"><div id="layer-list"></div><label><input type="checkbox" id="show-landmarks" checked> Điều hướng tổng quan</label><label class="compact-route"><input type="checkbox" id="compact-thorough"> Ít giao cắt</label></div></details><output id="move-notice" role="status" hidden></output><label class="route-choice" title="Thử thêm cách xếp và đi dây. Có thể tăng số góc gấp."><input id="thorough" type="checkbox"> Ít giao cắt</label><span id="graph-count">Chưa có dữ liệu</span></div><div id="viewport" tabindex="0" aria-label="Sơ đồ. Dùng phím mũi tên để di chuyển, cộng trừ để thu phóng và 0 để vừa khung."><div id="canvas"></div></div><div class="canvas-controls"><button id="zoomout" aria-label="Thu nhỏ">−</button><span id="zoom-label">100%</span><button id="zoomin" aria-label="Phóng to">＋</button><span class="divider"></span><button id="fit" title="Vừa khung">Vừa khung</button><button id="reset" title="Đặt lại">↺</button><button id="expand-map" aria-label="Mở rộng bản đồ" aria-pressed="false" title="Mở rộng bản đồ">⛶</button></div><span class="canvas-hint">Nhấp đúp thẻ để phóng to</span></div>
+ <div class="inspector"><div class="inspector-icon">ⓘ</div><div class="inspector-content"><div class="eyebrow">CHI TIẾT</div><aside id="details">Chọn thẻ để xem quan hệ. Bấm vào dây để chỉnh sửa.</aside></div><p id="state" role="status"></p></div>
+</section></main>
+<script src="examples.js"></script><script src="src/language.js"></script><script src="src/svg.js"></script><script src="src/layout.js"></script><script src="src/compile.js"></script><script src="src/export.js"></script><script src="src/editor.js"></script><script src="src/manual.js"></script><script src="src/workspace.js"></script><script src="src/explore.js"></script>
+</body></html>

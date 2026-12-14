@@ -1,0 +1,2009 @@
+diagram "Mạng hình sao" {
+  characters {
+    character N0 "Trung tâm"
+    character N1 "Người 1"
+    character N2 "Người 2"
+    character N3 "Người 3"
+    character N4 "Người 4"
+    character N5 "Người 5"
+    character N6 "Người 6"
+    character N7 "Người 7"
+    character N8 "Người 8"
+    character N9 "Người 9"
+    character N10 "Người 10"
+    character N11 "Người 11"
+    character N12 "Người 12"
+    character N13 "Người 13"
+    character N14 "Người 14"
+    character N15 "Người 15"
+    character N16 "Người 16"
+    character N17 "Người 17"
+    character N18 "Người 18"
+    character N19 "Người 19"
+    character N20 "Người 20"
+    character N21 "Người 21"
+    character N22 "Người 22"
+    character N23 "Người 23"
+    character N24 "Người 24"
+    character N25 "Người 25"
+    character N26 "Người 26"
+    character N27 "Người 27"
+    character N28 "Người 28"
+    character N29 "Người 29"
+    character N30 "Người 30"
+    character N31 "Người 31"
+    character N32 "Người 32"
+    character N33 "Người 33"
+    character N34 "Người 34"
+    character N35 "Người 35"
+    character N36 "Người 36"
+    character N37 "Người 37"
+    character N38 "Người 38"
+    character N39 "Người 39"
+    character N40 "Người 40"
+    character N41 "Người 41"
+    character N42 "Người 42"
+    character N43 "Người 43"
+    character N44 "Người 44"
+    character N45 "Người 45"
+    character N46 "Người 46"
+    character N47 "Người 47"
+    character N48 "Người 48"
+    character N49 "Người 49"
+    character N50 "Người 50"
+    character N51 "Người 51"
+    character N52 "Người 52"
+    character N53 "Người 53"
+    character N54 "Người 54"
+    character N55 "Người 55"
+    character N56 "Người 56"
+    character N57 "Người 57"
+    character N58 "Người 58"
+    character N59 "Người 59"
+    character N60 "Người 60"
+    character N61 "Người 61"
+    character N62 "Người 62"
+    character N63 "Người 63"
+    character N64 "Người 64"
+    character N65 "Người 65"
+    character N66 "Người 66"
+    character N67 "Người 67"
+    character N68 "Người 68"
+    character N69 "Người 69"
+    character N70 "Người 70"
+    character N71 "Người 71"
+    character N72 "Người 72"
+    character N73 "Người 73"
+    character N74 "Người 74"
+    character N75 "Người 75"
+    character N76 "Người 76"
+    character N77 "Người 77"
+    character N78 "Người 78"
+    character N79 "Người 79"
+    character N80 "Người 80"
+    character N81 "Người 81"
+    character N82 "Người 82"
+    character N83 "Người 83"
+    character N84 "Người 84"
+    character N85 "Người 85"
+    character N86 "Người 86"
+    character N87 "Người 87"
+    character N88 "Người 88"
+    character N89 "Người 89"
+    character N90 "Người 90"
+    character N91 "Người 91"
+    character N92 "Người 92"
+    character N93 "Người 93"
+    character N94 "Người 94"
+    character N95 "Người 95"
+    character N96 "Người 96"
+    character N97 "Người 97"
+    character N98 "Người 98"
+    character N99 "Người 99"
+    character N100 "Người 100"
+    character N101 "Người 101"
+    character N102 "Người 102"
+    character N103 "Người 103"
+    character N104 "Người 104"
+    character N105 "Người 105"
+    character N106 "Người 106"
+    character N107 "Người 107"
+    character N108 "Người 108"
+    character N109 "Người 109"
+    character N110 "Người 110"
+    character N111 "Người 111"
+    character N112 "Người 112"
+    character N113 "Người 113"
+    character N114 "Người 114"
+    character N115 "Người 115"
+    character N116 "Người 116"
+    character N117 "Người 117"
+    character N118 "Người 118"
+    character N119 "Người 119"
+    character N120 "Người 120"
+    character N121 "Người 121"
+    character N122 "Người 122"
+    character N123 "Người 123"
+    character N124 "Người 124"
+    character N125 "Người 125"
+    character N126 "Người 126"
+    character N127 "Người 127"
+    character N128 "Người 128"
+    character N129 "Người 129"
+    character N130 "Người 130"
+    character N131 "Người 131"
+    character N132 "Người 132"
+    character N133 "Người 133"
+    character N134 "Người 134"
+    character N135 "Người 135"
+    character N136 "Người 136"
+    character N137 "Người 137"
+    character N138 "Người 138"
+    character N139 "Người 139"
+    character N140 "Người 140"
+    character N141 "Người 141"
+    character N142 "Người 142"
+    character N143 "Người 143"
+    character N144 "Người 144"
+    character N145 "Người 145"
+    character N146 "Người 146"
+    character N147 "Người 147"
+    character N148 "Người 148"
+    character N149 "Người 149"
+    character N150 "Người 150"
+    character N151 "Người 151"
+    character N152 "Người 152"
+    character N153 "Người 153"
+    character N154 "Người 154"
+    character N155 "Người 155"
+    character N156 "Người 156"
+    character N157 "Người 157"
+    character N158 "Người 158"
+    character N159 "Người 159"
+    character N160 "Người 160"
+    character N161 "Người 161"
+    character N162 "Người 162"
+    character N163 "Người 163"
+    character N164 "Người 164"
+    character N165 "Người 165"
+    character N166 "Người 166"
+    character N167 "Người 167"
+    character N168 "Người 168"
+    character N169 "Người 169"
+    character N170 "Người 170"
+    character N171 "Người 171"
+    character N172 "Người 172"
+    character N173 "Người 173"
+    character N174 "Người 174"
+    character N175 "Người 175"
+    character N176 "Người 176"
+    character N177 "Người 177"
+    character N178 "Người 178"
+    character N179 "Người 179"
+    character N180 "Người 180"
+    character N181 "Người 181"
+    character N182 "Người 182"
+    character N183 "Người 183"
+    character N184 "Người 184"
+    character N185 "Người 185"
+    character N186 "Người 186"
+    character N187 "Người 187"
+    character N188 "Người 188"
+    character N189 "Người 189"
+    character N190 "Người 190"
+    character N191 "Người 191"
+    character N192 "Người 192"
+    character N193 "Người 193"
+    character N194 "Người 194"
+    character N195 "Người 195"
+    character N196 "Người 196"
+    character N197 "Người 197"
+    character N198 "Người 198"
+    character N199 "Người 199"
+    character N200 "Người 200"
+    character N201 "Người 201"
+    character N202 "Người 202"
+    character N203 "Người 203"
+    character N204 "Người 204"
+    character N205 "Người 205"
+    character N206 "Người 206"
+    character N207 "Người 207"
+    character N208 "Người 208"
+    character N209 "Người 209"
+    character N210 "Người 210"
+    character N211 "Người 211"
+    character N212 "Người 212"
+    character N213 "Người 213"
+    character N214 "Người 214"
+    character N215 "Người 215"
+    character N216 "Người 216"
+    character N217 "Người 217"
+    character N218 "Người 218"
+    character N219 "Người 219"
+    character N220 "Người 220"
+    character N221 "Người 221"
+    character N222 "Người 222"
+    character N223 "Người 223"
+    character N224 "Người 224"
+    character N225 "Người 225"
+    character N226 "Người 226"
+    character N227 "Người 227"
+    character N228 "Người 228"
+    character N229 "Người 229"
+    character N230 "Người 230"
+    character N231 "Người 231"
+    character N232 "Người 232"
+    character N233 "Người 233"
+    character N234 "Người 234"
+    character N235 "Người 235"
+    character N236 "Người 236"
+    character N237 "Người 237"
+    character N238 "Người 238"
+    character N239 "Người 239"
+    character N240 "Người 240"
+    character N241 "Người 241"
+    character N242 "Người 242"
+    character N243 "Người 243"
+    character N244 "Người 244"
+    character N245 "Người 245"
+    character N246 "Người 246"
+    character N247 "Người 247"
+    character N248 "Người 248"
+    character N249 "Người 249"
+    character N250 "Người 250"
+    character N251 "Người 251"
+    character N252 "Người 252"
+    character N253 "Người 253"
+    character N254 "Người 254"
+    character N255 "Người 255"
+    character N256 "Người 256"
+    character N257 "Người 257"
+    character N258 "Người 258"
+    character N259 "Người 259"
+    character N260 "Người 260"
+    character N261 "Người 261"
+    character N262 "Người 262"
+    character N263 "Người 263"
+    character N264 "Người 264"
+    character N265 "Người 265"
+    character N266 "Người 266"
+    character N267 "Người 267"
+    character N268 "Người 268"
+    character N269 "Người 269"
+    character N270 "Người 270"
+    character N271 "Người 271"
+    character N272 "Người 272"
+    character N273 "Người 273"
+    character N274 "Người 274"
+    character N275 "Người 275"
+    character N276 "Người 276"
+    character N277 "Người 277"
+    character N278 "Người 278"
+    character N279 "Người 279"
+    character N280 "Người 280"
+    character N281 "Người 281"
+    character N282 "Người 282"
+    character N283 "Người 283"
+    character N284 "Người 284"
+    character N285 "Người 285"
+    character N286 "Người 286"
+    character N287 "Người 287"
+    character N288 "Người 288"
+    character N289 "Người 289"
+    character N290 "Người 290"
+    character N291 "Người 291"
+    character N292 "Người 292"
+    character N293 "Người 293"
+    character N294 "Người 294"
+    character N295 "Người 295"
+    character N296 "Người 296"
+    character N297 "Người 297"
+    character N298 "Người 298"
+    character N299 "Người 299"
+    character N300 "Người 300"
+    character N301 "Người 301"
+    character N302 "Người 302"
+    character N303 "Người 303"
+    character N304 "Người 304"
+    character N305 "Người 305"
+    character N306 "Người 306"
+    character N307 "Người 307"
+    character N308 "Người 308"
+    character N309 "Người 309"
+    character N310 "Người 310"
+    character N311 "Người 311"
+    character N312 "Người 312"
+    character N313 "Người 313"
+    character N314 "Người 314"
+    character N315 "Người 315"
+    character N316 "Người 316"
+    character N317 "Người 317"
+    character N318 "Người 318"
+    character N319 "Người 319"
+    character N320 "Người 320"
+    character N321 "Người 321"
+    character N322 "Người 322"
+    character N323 "Người 323"
+    character N324 "Người 324"
+    character N325 "Người 325"
+    character N326 "Người 326"
+    character N327 "Người 327"
+    character N328 "Người 328"
+    character N329 "Người 329"
+    character N330 "Người 330"
+    character N331 "Người 331"
+    character N332 "Người 332"
+    character N333 "Người 333"
+    character N334 "Người 334"
+    character N335 "Người 335"
+    character N336 "Người 336"
+    character N337 "Người 337"
+    character N338 "Người 338"
+    character N339 "Người 339"
+    character N340 "Người 340"
+    character N341 "Người 341"
+    character N342 "Người 342"
+    character N343 "Người 343"
+    character N344 "Người 344"
+    character N345 "Người 345"
+    character N346 "Người 346"
+    character N347 "Người 347"
+    character N348 "Người 348"
+    character N349 "Người 349"
+    character N350 "Người 350"
+    character N351 "Người 351"
+    character N352 "Người 352"
+    character N353 "Người 353"
+    character N354 "Người 354"
+    character N355 "Người 355"
+    character N356 "Người 356"
+    character N357 "Người 357"
+    character N358 "Người 358"
+    character N359 "Người 359"
+    character N360 "Người 360"
+    character N361 "Người 361"
+    character N362 "Người 362"
+    character N363 "Người 363"
+    character N364 "Người 364"
+    character N365 "Người 365"
+    character N366 "Người 366"
+    character N367 "Người 367"
+    character N368 "Người 368"
+    character N369 "Người 369"
+    character N370 "Người 370"
+    character N371 "Người 371"
+    character N372 "Người 372"
+    character N373 "Người 373"
+    character N374 "Người 374"
+    character N375 "Người 375"
+    character N376 "Người 376"
+    character N377 "Người 377"
+    character N378 "Người 378"
+    character N379 "Người 379"
+    character N380 "Người 380"
+    character N381 "Người 381"
+    character N382 "Người 382"
+    character N383 "Người 383"
+    character N384 "Người 384"
+    character N385 "Người 385"
+    character N386 "Người 386"
+    character N387 "Người 387"
+    character N388 "Người 388"
+    character N389 "Người 389"
+    character N390 "Người 390"
+    character N391 "Người 391"
+    character N392 "Người 392"
+    character N393 "Người 393"
+    character N394 "Người 394"
+    character N395 "Người 395"
+    character N396 "Người 396"
+    character N397 "Người 397"
+    character N398 "Người 398"
+    character N399 "Người 399"
+    character N400 "Người 400"
+    character N401 "Người 401"
+    character N402 "Người 402"
+    character N403 "Người 403"
+    character N404 "Người 404"
+    character N405 "Người 405"
+    character N406 "Người 406"
+    character N407 "Người 407"
+    character N408 "Người 408"
+    character N409 "Người 409"
+    character N410 "Người 410"
+    character N411 "Người 411"
+    character N412 "Người 412"
+    character N413 "Người 413"
+    character N414 "Người 414"
+    character N415 "Người 415"
+    character N416 "Người 416"
+    character N417 "Người 417"
+    character N418 "Người 418"
+    character N419 "Người 419"
+    character N420 "Người 420"
+    character N421 "Người 421"
+    character N422 "Người 422"
+    character N423 "Người 423"
+    character N424 "Người 424"
+    character N425 "Người 425"
+    character N426 "Người 426"
+    character N427 "Người 427"
+    character N428 "Người 428"
+    character N429 "Người 429"
+    character N430 "Người 430"
+    character N431 "Người 431"
+    character N432 "Người 432"
+    character N433 "Người 433"
+    character N434 "Người 434"
+    character N435 "Người 435"
+    character N436 "Người 436"
+    character N437 "Người 437"
+    character N438 "Người 438"
+    character N439 "Người 439"
+    character N440 "Người 440"
+    character N441 "Người 441"
+    character N442 "Người 442"
+    character N443 "Người 443"
+    character N444 "Người 444"
+    character N445 "Người 445"
+    character N446 "Người 446"
+    character N447 "Người 447"
+    character N448 "Người 448"
+    character N449 "Người 449"
+    character N450 "Người 450"
+    character N451 "Người 451"
+    character N452 "Người 452"
+    character N453 "Người 453"
+    character N454 "Người 454"
+    character N455 "Người 455"
+    character N456 "Người 456"
+    character N457 "Người 457"
+    character N458 "Người 458"
+    character N459 "Người 459"
+    character N460 "Người 460"
+    character N461 "Người 461"
+    character N462 "Người 462"
+    character N463 "Người 463"
+    character N464 "Người 464"
+    character N465 "Người 465"
+    character N466 "Người 466"
+    character N467 "Người 467"
+    character N468 "Người 468"
+    character N469 "Người 469"
+    character N470 "Người 470"
+    character N471 "Người 471"
+    character N472 "Người 472"
+    character N473 "Người 473"
+    character N474 "Người 474"
+    character N475 "Người 475"
+    character N476 "Người 476"
+    character N477 "Người 477"
+    character N478 "Người 478"
+    character N479 "Người 479"
+    character N480 "Người 480"
+    character N481 "Người 481"
+    character N482 "Người 482"
+    character N483 "Người 483"
+    character N484 "Người 484"
+    character N485 "Người 485"
+    character N486 "Người 486"
+    character N487 "Người 487"
+    character N488 "Người 488"
+    character N489 "Người 489"
+    character N490 "Người 490"
+    character N491 "Người 491"
+    character N492 "Người 492"
+    character N493 "Người 493"
+    character N494 "Người 494"
+    character N495 "Người 495"
+    character N496 "Người 496"
+    character N497 "Người 497"
+    character N498 "Người 498"
+    character N499 "Người 499"
+    character N500 "Người 500"
+    character N501 "Người 501"
+    character N502 "Người 502"
+    character N503 "Người 503"
+    character N504 "Người 504"
+    character N505 "Người 505"
+    character N506 "Người 506"
+    character N507 "Người 507"
+    character N508 "Người 508"
+    character N509 "Người 509"
+    character N510 "Người 510"
+    character N511 "Người 511"
+    character N512 "Người 512"
+    character N513 "Người 513"
+    character N514 "Người 514"
+    character N515 "Người 515"
+    character N516 "Người 516"
+    character N517 "Người 517"
+    character N518 "Người 518"
+    character N519 "Người 519"
+    character N520 "Người 520"
+    character N521 "Người 521"
+    character N522 "Người 522"
+    character N523 "Người 523"
+    character N524 "Người 524"
+    character N525 "Người 525"
+    character N526 "Người 526"
+    character N527 "Người 527"
+    character N528 "Người 528"
+    character N529 "Người 529"
+    character N530 "Người 530"
+    character N531 "Người 531"
+    character N532 "Người 532"
+    character N533 "Người 533"
+    character N534 "Người 534"
+    character N535 "Người 535"
+    character N536 "Người 536"
+    character N537 "Người 537"
+    character N538 "Người 538"
+    character N539 "Người 539"
+    character N540 "Người 540"
+    character N541 "Người 541"
+    character N542 "Người 542"
+    character N543 "Người 543"
+    character N544 "Người 544"
+    character N545 "Người 545"
+    character N546 "Người 546"
+    character N547 "Người 547"
+    character N548 "Người 548"
+    character N549 "Người 549"
+    character N550 "Người 550"
+    character N551 "Người 551"
+    character N552 "Người 552"
+    character N553 "Người 553"
+    character N554 "Người 554"
+    character N555 "Người 555"
+    character N556 "Người 556"
+    character N557 "Người 557"
+    character N558 "Người 558"
+    character N559 "Người 559"
+    character N560 "Người 560"
+    character N561 "Người 561"
+    character N562 "Người 562"
+    character N563 "Người 563"
+    character N564 "Người 564"
+    character N565 "Người 565"
+    character N566 "Người 566"
+    character N567 "Người 567"
+    character N568 "Người 568"
+    character N569 "Người 569"
+    character N570 "Người 570"
+    character N571 "Người 571"
+    character N572 "Người 572"
+    character N573 "Người 573"
+    character N574 "Người 574"
+    character N575 "Người 575"
+    character N576 "Người 576"
+    character N577 "Người 577"
+    character N578 "Người 578"
+    character N579 "Người 579"
+    character N580 "Người 580"
+    character N581 "Người 581"
+    character N582 "Người 582"
+    character N583 "Người 583"
+    character N584 "Người 584"
+    character N585 "Người 585"
+    character N586 "Người 586"
+    character N587 "Người 587"
+    character N588 "Người 588"
+    character N589 "Người 589"
+    character N590 "Người 590"
+    character N591 "Người 591"
+    character N592 "Người 592"
+    character N593 "Người 593"
+    character N594 "Người 594"
+    character N595 "Người 595"
+    character N596 "Người 596"
+    character N597 "Người 597"
+    character N598 "Người 598"
+    character N599 "Người 599"
+    character N600 "Người 600"
+    character N601 "Người 601"
+    character N602 "Người 602"
+    character N603 "Người 603"
+    character N604 "Người 604"
+    character N605 "Người 605"
+    character N606 "Người 606"
+    character N607 "Người 607"
+    character N608 "Người 608"
+    character N609 "Người 609"
+    character N610 "Người 610"
+    character N611 "Người 611"
+    character N612 "Người 612"
+    character N613 "Người 613"
+    character N614 "Người 614"
+    character N615 "Người 615"
+    character N616 "Người 616"
+    character N617 "Người 617"
+    character N618 "Người 618"
+    character N619 "Người 619"
+    character N620 "Người 620"
+    character N621 "Người 621"
+    character N622 "Người 622"
+    character N623 "Người 623"
+    character N624 "Người 624"
+    character N625 "Người 625"
+    character N626 "Người 626"
+    character N627 "Người 627"
+    character N628 "Người 628"
+    character N629 "Người 629"
+    character N630 "Người 630"
+    character N631 "Người 631"
+    character N632 "Người 632"
+    character N633 "Người 633"
+    character N634 "Người 634"
+    character N635 "Người 635"
+    character N636 "Người 636"
+    character N637 "Người 637"
+    character N638 "Người 638"
+    character N639 "Người 639"
+    character N640 "Người 640"
+    character N641 "Người 641"
+    character N642 "Người 642"
+    character N643 "Người 643"
+    character N644 "Người 644"
+    character N645 "Người 645"
+    character N646 "Người 646"
+    character N647 "Người 647"
+    character N648 "Người 648"
+    character N649 "Người 649"
+    character N650 "Người 650"
+    character N651 "Người 651"
+    character N652 "Người 652"
+    character N653 "Người 653"
+    character N654 "Người 654"
+    character N655 "Người 655"
+    character N656 "Người 656"
+    character N657 "Người 657"
+    character N658 "Người 658"
+    character N659 "Người 659"
+    character N660 "Người 660"
+    character N661 "Người 661"
+    character N662 "Người 662"
+    character N663 "Người 663"
+    character N664 "Người 664"
+    character N665 "Người 665"
+    character N666 "Người 666"
+    character N667 "Người 667"
+    character N668 "Người 668"
+    character N669 "Người 669"
+    character N670 "Người 670"
+    character N671 "Người 671"
+    character N672 "Người 672"
+    character N673 "Người 673"
+    character N674 "Người 674"
+    character N675 "Người 675"
+    character N676 "Người 676"
+    character N677 "Người 677"
+    character N678 "Người 678"
+    character N679 "Người 679"
+    character N680 "Người 680"
+    character N681 "Người 681"
+    character N682 "Người 682"
+    character N683 "Người 683"
+    character N684 "Người 684"
+    character N685 "Người 685"
+    character N686 "Người 686"
+    character N687 "Người 687"
+    character N688 "Người 688"
+    character N689 "Người 689"
+    character N690 "Người 690"
+    character N691 "Người 691"
+    character N692 "Người 692"
+    character N693 "Người 693"
+    character N694 "Người 694"
+    character N695 "Người 695"
+    character N696 "Người 696"
+    character N697 "Người 697"
+    character N698 "Người 698"
+    character N699 "Người 699"
+    character N700 "Người 700"
+    character N701 "Người 701"
+    character N702 "Người 702"
+    character N703 "Người 703"
+    character N704 "Người 704"
+    character N705 "Người 705"
+    character N706 "Người 706"
+    character N707 "Người 707"
+    character N708 "Người 708"
+    character N709 "Người 709"
+    character N710 "Người 710"
+    character N711 "Người 711"
+    character N712 "Người 712"
+    character N713 "Người 713"
+    character N714 "Người 714"
+    character N715 "Người 715"
+    character N716 "Người 716"
+    character N717 "Người 717"
+    character N718 "Người 718"
+    character N719 "Người 719"
+    character N720 "Người 720"
+    character N721 "Người 721"
+    character N722 "Người 722"
+    character N723 "Người 723"
+    character N724 "Người 724"
+    character N725 "Người 725"
+    character N726 "Người 726"
+    character N727 "Người 727"
+    character N728 "Người 728"
+    character N729 "Người 729"
+    character N730 "Người 730"
+    character N731 "Người 731"
+    character N732 "Người 732"
+    character N733 "Người 733"
+    character N734 "Người 734"
+    character N735 "Người 735"
+    character N736 "Người 736"
+    character N737 "Người 737"
+    character N738 "Người 738"
+    character N739 "Người 739"
+    character N740 "Người 740"
+    character N741 "Người 741"
+    character N742 "Người 742"
+    character N743 "Người 743"
+    character N744 "Người 744"
+    character N745 "Người 745"
+    character N746 "Người 746"
+    character N747 "Người 747"
+    character N748 "Người 748"
+    character N749 "Người 749"
+    character N750 "Người 750"
+    character N751 "Người 751"
+    character N752 "Người 752"
+    character N753 "Người 753"
+    character N754 "Người 754"
+    character N755 "Người 755"
+    character N756 "Người 756"
+    character N757 "Người 757"
+    character N758 "Người 758"
+    character N759 "Người 759"
+    character N760 "Người 760"
+    character N761 "Người 761"
+    character N762 "Người 762"
+    character N763 "Người 763"
+    character N764 "Người 764"
+    character N765 "Người 765"
+    character N766 "Người 766"
+    character N767 "Người 767"
+    character N768 "Người 768"
+    character N769 "Người 769"
+    character N770 "Người 770"
+    character N771 "Người 771"
+    character N772 "Người 772"
+    character N773 "Người 773"
+    character N774 "Người 774"
+    character N775 "Người 775"
+    character N776 "Người 776"
+    character N777 "Người 777"
+    character N778 "Người 778"
+    character N779 "Người 779"
+    character N780 "Người 780"
+    character N781 "Người 781"
+    character N782 "Người 782"
+    character N783 "Người 783"
+    character N784 "Người 784"
+    character N785 "Người 785"
+    character N786 "Người 786"
+    character N787 "Người 787"
+    character N788 "Người 788"
+    character N789 "Người 789"
+    character N790 "Người 790"
+    character N791 "Người 791"
+    character N792 "Người 792"
+    character N793 "Người 793"
+    character N794 "Người 794"
+    character N795 "Người 795"
+    character N796 "Người 796"
+    character N797 "Người 797"
+    character N798 "Người 798"
+    character N799 "Người 799"
+    character N800 "Người 800"
+    character N801 "Người 801"
+    character N802 "Người 802"
+    character N803 "Người 803"
+    character N804 "Người 804"
+    character N805 "Người 805"
+    character N806 "Người 806"
+    character N807 "Người 807"
+    character N808 "Người 808"
+    character N809 "Người 809"
+    character N810 "Người 810"
+    character N811 "Người 811"
+    character N812 "Người 812"
+    character N813 "Người 813"
+    character N814 "Người 814"
+    character N815 "Người 815"
+    character N816 "Người 816"
+    character N817 "Người 817"
+    character N818 "Người 818"
+    character N819 "Người 819"
+    character N820 "Người 820"
+    character N821 "Người 821"
+    character N822 "Người 822"
+    character N823 "Người 823"
+    character N824 "Người 824"
+    character N825 "Người 825"
+    character N826 "Người 826"
+    character N827 "Người 827"
+    character N828 "Người 828"
+    character N829 "Người 829"
+    character N830 "Người 830"
+    character N831 "Người 831"
+    character N832 "Người 832"
+    character N833 "Người 833"
+    character N834 "Người 834"
+    character N835 "Người 835"
+    character N836 "Người 836"
+    character N837 "Người 837"
+    character N838 "Người 838"
+    character N839 "Người 839"
+    character N840 "Người 840"
+    character N841 "Người 841"
+    character N842 "Người 842"
+    character N843 "Người 843"
+    character N844 "Người 844"
+    character N845 "Người 845"
+    character N846 "Người 846"
+    character N847 "Người 847"
+    character N848 "Người 848"
+    character N849 "Người 849"
+    character N850 "Người 850"
+    character N851 "Người 851"
+    character N852 "Người 852"
+    character N853 "Người 853"
+    character N854 "Người 854"
+    character N855 "Người 855"
+    character N856 "Người 856"
+    character N857 "Người 857"
+    character N858 "Người 858"
+    character N859 "Người 859"
+    character N860 "Người 860"
+    character N861 "Người 861"
+    character N862 "Người 862"
+    character N863 "Người 863"
+    character N864 "Người 864"
+    character N865 "Người 865"
+    character N866 "Người 866"
+    character N867 "Người 867"
+    character N868 "Người 868"
+    character N869 "Người 869"
+    character N870 "Người 870"
+    character N871 "Người 871"
+    character N872 "Người 872"
+    character N873 "Người 873"
+    character N874 "Người 874"
+    character N875 "Người 875"
+    character N876 "Người 876"
+    character N877 "Người 877"
+    character N878 "Người 878"
+    character N879 "Người 879"
+    character N880 "Người 880"
+    character N881 "Người 881"
+    character N882 "Người 882"
+    character N883 "Người 883"
+    character N884 "Người 884"
+    character N885 "Người 885"
+    character N886 "Người 886"
+    character N887 "Người 887"
+    character N888 "Người 888"
+    character N889 "Người 889"
+    character N890 "Người 890"
+    character N891 "Người 891"
+    character N892 "Người 892"
+    character N893 "Người 893"
+    character N894 "Người 894"
+    character N895 "Người 895"
+    character N896 "Người 896"
+    character N897 "Người 897"
+    character N898 "Người 898"
+    character N899 "Người 899"
+    character N900 "Người 900"
+    character N901 "Người 901"
+    character N902 "Người 902"
+    character N903 "Người 903"
+    character N904 "Người 904"
+    character N905 "Người 905"
+    character N906 "Người 906"
+    character N907 "Người 907"
+    character N908 "Người 908"
+    character N909 "Người 909"
+    character N910 "Người 910"
+    character N911 "Người 911"
+    character N912 "Người 912"
+    character N913 "Người 913"
+    character N914 "Người 914"
+    character N915 "Người 915"
+    character N916 "Người 916"
+    character N917 "Người 917"
+    character N918 "Người 918"
+    character N919 "Người 919"
+    character N920 "Người 920"
+    character N921 "Người 921"
+    character N922 "Người 922"
+    character N923 "Người 923"
+    character N924 "Người 924"
+    character N925 "Người 925"
+    character N926 "Người 926"
+    character N927 "Người 927"
+    character N928 "Người 928"
+    character N929 "Người 929"
+    character N930 "Người 930"
+    character N931 "Người 931"
+    character N932 "Người 932"
+    character N933 "Người 933"
+    character N934 "Người 934"
+    character N935 "Người 935"
+    character N936 "Người 936"
+    character N937 "Người 937"
+    character N938 "Người 938"
+    character N939 "Người 939"
+    character N940 "Người 940"
+    character N941 "Người 941"
+    character N942 "Người 942"
+    character N943 "Người 943"
+    character N944 "Người 944"
+    character N945 "Người 945"
+    character N946 "Người 946"
+    character N947 "Người 947"
+    character N948 "Người 948"
+    character N949 "Người 949"
+    character N950 "Người 950"
+    character N951 "Người 951"
+    character N952 "Người 952"
+    character N953 "Người 953"
+    character N954 "Người 954"
+    character N955 "Người 955"
+    character N956 "Người 956"
+    character N957 "Người 957"
+    character N958 "Người 958"
+    character N959 "Người 959"
+    character N960 "Người 960"
+    character N961 "Người 961"
+    character N962 "Người 962"
+    character N963 "Người 963"
+    character N964 "Người 964"
+    character N965 "Người 965"
+    character N966 "Người 966"
+    character N967 "Người 967"
+    character N968 "Người 968"
+    character N969 "Người 969"
+    character N970 "Người 970"
+    character N971 "Người 971"
+    character N972 "Người 972"
+    character N973 "Người 973"
+    character N974 "Người 974"
+    character N975 "Người 975"
+    character N976 "Người 976"
+    character N977 "Người 977"
+    character N978 "Người 978"
+    character N979 "Người 979"
+    character N980 "Người 980"
+    character N981 "Người 981"
+    character N982 "Người 982"
+    character N983 "Người 983"
+    character N984 "Người 984"
+    character N985 "Người 985"
+    character N986 "Người 986"
+    character N987 "Người 987"
+    character N988 "Người 988"
+    character N989 "Người 989"
+    character N990 "Người 990"
+    character N991 "Người 991"
+    character N992 "Người 992"
+    character N993 "Người 993"
+    character N994 "Người 994"
+    character N995 "Người 995"
+    character N996 "Người 996"
+    character N997 "Người 997"
+    character N998 "Người 998"
+    character N999 "Người 999"
+  }
+
+  organizations {
+  }
+
+  relationships {
+    friend N0 N1
+    friend N0 N2
+    friend N0 N3
+    friend N0 N4
+    friend N0 N5
+    friend N0 N6
+    friend N0 N7
+    friend N0 N8
+    friend N0 N9
+    friend N0 N10
+    friend N0 N11
+    friend N0 N12
+    friend N0 N13
+    friend N0 N14
+    friend N0 N15
+    friend N0 N16
+    friend N0 N17
+    friend N0 N18
+    friend N0 N19
+    friend N0 N20
+    friend N0 N21
+    friend N0 N22
+    friend N0 N23
+    friend N0 N24
+    friend N0 N25
+    friend N0 N26
+    friend N0 N27
+    friend N0 N28
+    friend N0 N29
+    friend N0 N30
+    friend N0 N31
+    friend N0 N32
+    friend N0 N33
+    friend N0 N34
+    friend N0 N35
+    friend N0 N36
+    friend N0 N37
+    friend N0 N38
+    friend N0 N39
+    friend N0 N40
+    friend N0 N41
+    friend N0 N42
+    friend N0 N43
+    friend N0 N44
+    friend N0 N45
+    friend N0 N46
+    friend N0 N47
+    friend N0 N48
+    friend N0 N49
+    friend N0 N50
+    friend N0 N51
+    friend N0 N52
+    friend N0 N53
+    friend N0 N54
+    friend N0 N55
+    friend N0 N56
+    friend N0 N57
+    friend N0 N58
+    friend N0 N59
+    friend N0 N60
+    friend N0 N61
+    friend N0 N62
+    friend N0 N63
+    friend N0 N64
+    friend N0 N65
+    friend N0 N66
+    friend N0 N67
+    friend N0 N68
+    friend N0 N69
+    friend N0 N70
+    friend N0 N71
+    friend N0 N72
+    friend N0 N73
+    friend N0 N74
+    friend N0 N75
+    friend N0 N76
+    friend N0 N77
+    friend N0 N78
+    friend N0 N79
+    friend N0 N80
+    friend N0 N81
+    friend N0 N82
+    friend N0 N83
+    friend N0 N84
+    friend N0 N85
+    friend N0 N86
+    friend N0 N87
+    friend N0 N88
+    friend N0 N89
+    friend N0 N90
+    friend N0 N91
+    friend N0 N92
+    friend N0 N93
+    friend N0 N94
+    friend N0 N95
+    friend N0 N96
+    friend N0 N97
+    friend N0 N98
+    friend N0 N99
+    friend N0 N100
+    friend N0 N101
+    friend N0 N102
+    friend N0 N103
+    friend N0 N104
+    friend N0 N105
+    friend N0 N106
+    friend N0 N107
+    friend N0 N108
+    friend N0 N109
+    friend N0 N110
+    friend N0 N111
+    friend N0 N112
+    friend N0 N113
+    friend N0 N114
+    friend N0 N115
+    friend N0 N116
+    friend N0 N117
+    friend N0 N118
+    friend N0 N119
+    friend N0 N120
+    friend N0 N121
+    friend N0 N122
+    friend N0 N123
+    friend N0 N124
+    friend N0 N125
+    friend N0 N126
+    friend N0 N127
+    friend N0 N128
+    friend N0 N129
+    friend N0 N130
+    friend N0 N131
+    friend N0 N132
+    friend N0 N133
+    friend N0 N134
+    friend N0 N135
+    friend N0 N136
+    friend N0 N137
+    friend N0 N138
+    friend N0 N139
+    friend N0 N140
+    friend N0 N141
+    friend N0 N142
+    friend N0 N143
+    friend N0 N144
+    friend N0 N145
+    friend N0 N146
+    friend N0 N147
+    friend N0 N148
+    friend N0 N149
+    friend N0 N150
+    friend N0 N151
+    friend N0 N152
+    friend N0 N153
+    friend N0 N154
+    friend N0 N155
+    friend N0 N156
+    friend N0 N157
+    friend N0 N158
+    friend N0 N159
+    friend N0 N160
+    friend N0 N161
+    friend N0 N162
+    friend N0 N163
+    friend N0 N164
+    friend N0 N165
+    friend N0 N166
+    friend N0 N167
+    friend N0 N168
+    friend N0 N169
+    friend N0 N170
+    friend N0 N171
+    friend N0 N172
+    friend N0 N173
+    friend N0 N174
+    friend N0 N175
+    friend N0 N176
+    friend N0 N177
+    friend N0 N178
+    friend N0 N179
+    friend N0 N180
+    friend N0 N181
+    friend N0 N182
+    friend N0 N183
+    friend N0 N184
+    friend N0 N185
+    friend N0 N186
+    friend N0 N187
+    friend N0 N188
+    friend N0 N189
+    friend N0 N190
+    friend N0 N191
+    friend N0 N192
+    friend N0 N193
+    friend N0 N194
+    friend N0 N195
+    friend N0 N196
+    friend N0 N197
+    friend N0 N198
+    friend N0 N199
+    friend N0 N200
+    friend N0 N201
+    friend N0 N202
+    friend N0 N203
+    friend N0 N204
+    friend N0 N205
+    friend N0 N206
+    friend N0 N207
+    friend N0 N208
+    friend N0 N209
+    friend N0 N210
+    friend N0 N211
+    friend N0 N212
+    friend N0 N213
+    friend N0 N214
+    friend N0 N215
+    friend N0 N216
+    friend N0 N217
+    friend N0 N218
+    friend N0 N219
+    friend N0 N220
+    friend N0 N221
+    friend N0 N222
+    friend N0 N223
+    friend N0 N224
+    friend N0 N225
+    friend N0 N226
+    friend N0 N227
+    friend N0 N228
+    friend N0 N229
+    friend N0 N230
+    friend N0 N231
+    friend N0 N232
+    friend N0 N233
+    friend N0 N234
+    friend N0 N235
+    friend N0 N236
+    friend N0 N237
+    friend N0 N238
+    friend N0 N239
+    friend N0 N240
+    friend N0 N241
+    friend N0 N242
+    friend N0 N243
+    friend N0 N244
+    friend N0 N245
+    friend N0 N246
+    friend N0 N247
+    friend N0 N248
+    friend N0 N249
+    friend N0 N250
+    friend N0 N251
+    friend N0 N252
+    friend N0 N253
+    friend N0 N254
+    friend N0 N255
+    friend N0 N256
+    friend N0 N257
+    friend N0 N258
+    friend N0 N259
+    friend N0 N260
+    friend N0 N261
+    friend N0 N262
+    friend N0 N263
+    friend N0 N264
+    friend N0 N265
+    friend N0 N266
+    friend N0 N267
+    friend N0 N268
+    friend N0 N269
+    friend N0 N270
+    friend N0 N271
+    friend N0 N272
+    friend N0 N273
+    friend N0 N274
+    friend N0 N275
+    friend N0 N276
+    friend N0 N277
+    friend N0 N278
+    friend N0 N279
+    friend N0 N280
+    friend N0 N281
+    friend N0 N282
+    friend N0 N283
+    friend N0 N284
+    friend N0 N285
+    friend N0 N286
+    friend N0 N287
+    friend N0 N288
+    friend N0 N289
+    friend N0 N290
+    friend N0 N291
+    friend N0 N292
+    friend N0 N293
+    friend N0 N294
+    friend N0 N295
+    friend N0 N296
+    friend N0 N297
+    friend N0 N298
+    friend N0 N299
+    friend N0 N300
+    friend N0 N301
+    friend N0 N302
+    friend N0 N303
+    friend N0 N304
+    friend N0 N305
+    friend N0 N306
+    friend N0 N307
+    friend N0 N308
+    friend N0 N309
+    friend N0 N310
+    friend N0 N311
+    friend N0 N312
+    friend N0 N313
+    friend N0 N314
+    friend N0 N315
+    friend N0 N316
+    friend N0 N317
+    friend N0 N318
+    friend N0 N319
+    friend N0 N320
+    friend N0 N321
+    friend N0 N322
+    friend N0 N323
+    friend N0 N324
+    friend N0 N325
+    friend N0 N326
+    friend N0 N327
+    friend N0 N328
+    friend N0 N329
+    friend N0 N330
+    friend N0 N331
+    friend N0 N332
+    friend N0 N333
+    friend N0 N334
+    friend N0 N335
+    friend N0 N336
+    friend N0 N337
+    friend N0 N338
+    friend N0 N339
+    friend N0 N340
+    friend N0 N341
+    friend N0 N342
+    friend N0 N343
+    friend N0 N344
+    friend N0 N345
+    friend N0 N346
+    friend N0 N347
+    friend N0 N348
+    friend N0 N349
+    friend N0 N350
+    friend N0 N351
+    friend N0 N352
+    friend N0 N353
+    friend N0 N354
+    friend N0 N355
+    friend N0 N356
+    friend N0 N357
+    friend N0 N358
+    friend N0 N359
+    friend N0 N360
+    friend N0 N361
+    friend N0 N362
+    friend N0 N363
+    friend N0 N364
+    friend N0 N365
+    friend N0 N366
+    friend N0 N367
+    friend N0 N368
+    friend N0 N369
+    friend N0 N370
+    friend N0 N371
+    friend N0 N372
+    friend N0 N373
+    friend N0 N374
+    friend N0 N375
+    friend N0 N376
+    friend N0 N377
+    friend N0 N378
+    friend N0 N379
+    friend N0 N380
+    friend N0 N381
+    friend N0 N382
+    friend N0 N383
+    friend N0 N384
+    friend N0 N385
+    friend N0 N386
+    friend N0 N387
+    friend N0 N388
+    friend N0 N389
+    friend N0 N390
+    friend N0 N391
+    friend N0 N392
+    friend N0 N393
+    friend N0 N394
+    friend N0 N395
+    friend N0 N396
+    friend N0 N397
+    friend N0 N398
+    friend N0 N399
+    friend N0 N400
+    friend N0 N401
+    friend N0 N402
+    friend N0 N403
+    friend N0 N404
+    friend N0 N405
+    friend N0 N406
+    friend N0 N407
+    friend N0 N408
+    friend N0 N409
+    friend N0 N410
+    friend N0 N411
+    friend N0 N412
+    friend N0 N413
+    friend N0 N414
+    friend N0 N415
+    friend N0 N416
+    friend N0 N417
+    friend N0 N418
+    friend N0 N419
+    friend N0 N420
+    friend N0 N421
+    friend N0 N422
+    friend N0 N423
+    friend N0 N424
+    friend N0 N425
+    friend N0 N426
+    friend N0 N427
+    friend N0 N428
+    friend N0 N429
+    friend N0 N430
+    friend N0 N431
+    friend N0 N432
+    friend N0 N433
+    friend N0 N434
+    friend N0 N435
+    friend N0 N436
+    friend N0 N437
+    friend N0 N438
+    friend N0 N439
+    friend N0 N440
+    friend N0 N441
+    friend N0 N442
+    friend N0 N443
+    friend N0 N444
+    friend N0 N445
+    friend N0 N446
+    friend N0 N447
+    friend N0 N448
+    friend N0 N449
+    friend N0 N450
+    friend N0 N451
+    friend N0 N452
+    friend N0 N453
+    friend N0 N454
+    friend N0 N455
+    friend N0 N456
+    friend N0 N457
+    friend N0 N458
+    friend N0 N459
+    friend N0 N460
+    friend N0 N461
+    friend N0 N462
+    friend N0 N463
+    friend N0 N464
+    friend N0 N465
+    friend N0 N466
+    friend N0 N467
+    friend N0 N468
+    friend N0 N469
+    friend N0 N470
+    friend N0 N471
+    friend N0 N472
+    friend N0 N473
+    friend N0 N474
+    friend N0 N475
+    friend N0 N476
+    friend N0 N477
+    friend N0 N478
+    friend N0 N479
+    friend N0 N480
+    friend N0 N481
+    friend N0 N482
+    friend N0 N483
+    friend N0 N484
+    friend N0 N485
+    friend N0 N486
+    friend N0 N487
+    friend N0 N488
+    friend N0 N489
+    friend N0 N490
+    friend N0 N491
+    friend N0 N492
+    friend N0 N493
+    friend N0 N494
+    friend N0 N495
+    friend N0 N496
+    friend N0 N497
+    friend N0 N498
+    friend N0 N499
+    friend N0 N500
+    friend N0 N501
+    friend N0 N502
+    friend N0 N503
+    friend N0 N504
+    friend N0 N505
+    friend N0 N506
+    friend N0 N507
+    friend N0 N508
+    friend N0 N509
+    friend N0 N510
+    friend N0 N511
+    friend N0 N512
+    friend N0 N513
+    friend N0 N514
+    friend N0 N515
+    friend N0 N516
+    friend N0 N517
+    friend N0 N518
+    friend N0 N519
+    friend N0 N520
+    friend N0 N521
+    friend N0 N522
+    friend N0 N523
+    friend N0 N524
+    friend N0 N525
+    friend N0 N526
+    friend N0 N527
+    friend N0 N528
+    friend N0 N529
+    friend N0 N530
+    friend N0 N531
+    friend N0 N532
+    friend N0 N533
+    friend N0 N534
+    friend N0 N535
+    friend N0 N536
+    friend N0 N537
+    friend N0 N538
+    friend N0 N539
+    friend N0 N540
+    friend N0 N541
+    friend N0 N542
+    friend N0 N543
+    friend N0 N544
+    friend N0 N545
+    friend N0 N546
+    friend N0 N547
+    friend N0 N548
+    friend N0 N549
+    friend N0 N550
+    friend N0 N551
+    friend N0 N552
+    friend N0 N553
+    friend N0 N554
+    friend N0 N555
+    friend N0 N556
+    friend N0 N557
+    friend N0 N558
+    friend N0 N559
+    friend N0 N560
+    friend N0 N561
+    friend N0 N562
+    friend N0 N563
+    friend N0 N564
+    friend N0 N565
+    friend N0 N566
+    friend N0 N567
+    friend N0 N568
+    friend N0 N569
+    friend N0 N570
+    friend N0 N571
+    friend N0 N572
+    friend N0 N573
+    friend N0 N574
+    friend N0 N575
+    friend N0 N576
+    friend N0 N577
+    friend N0 N578
+    friend N0 N579
+    friend N0 N580
+    friend N0 N581
+    friend N0 N582
+    friend N0 N583
+    friend N0 N584
+    friend N0 N585
+    friend N0 N586
+    friend N0 N587
+    friend N0 N588
+    friend N0 N589
+    friend N0 N590
+    friend N0 N591
+    friend N0 N592
+    friend N0 N593
+    friend N0 N594
+    friend N0 N595
+    friend N0 N596
+    friend N0 N597
+    friend N0 N598
+    friend N0 N599
+    friend N0 N600
+    friend N0 N601
+    friend N0 N602
+    friend N0 N603
+    friend N0 N604
+    friend N0 N605
+    friend N0 N606
+    friend N0 N607
+    friend N0 N608
+    friend N0 N609
+    friend N0 N610
+    friend N0 N611
+    friend N0 N612
+    friend N0 N613
+    friend N0 N614
+    friend N0 N615
+    friend N0 N616
+    friend N0 N617
+    friend N0 N618
+    friend N0 N619
+    friend N0 N620
+    friend N0 N621
+    friend N0 N622
+    friend N0 N623
+    friend N0 N624
+    friend N0 N625
+    friend N0 N626
+    friend N0 N627
+    friend N0 N628
+    friend N0 N629
+    friend N0 N630
+    friend N0 N631
+    friend N0 N632
+    friend N0 N633
+    friend N0 N634
+    friend N0 N635
+    friend N0 N636
+    friend N0 N637
+    friend N0 N638
+    friend N0 N639
+    friend N0 N640
+    friend N0 N641
+    friend N0 N642
+    friend N0 N643
+    friend N0 N644
+    friend N0 N645
+    friend N0 N646
+    friend N0 N647
+    friend N0 N648
+    friend N0 N649
+    friend N0 N650
+    friend N0 N651
+    friend N0 N652
+    friend N0 N653
+    friend N0 N654
+    friend N0 N655
+    friend N0 N656
+    friend N0 N657
+    friend N0 N658
+    friend N0 N659
+    friend N0 N660
+    friend N0 N661
+    friend N0 N662
+    friend N0 N663
+    friend N0 N664
+    friend N0 N665
+    friend N0 N666
+    friend N0 N667
+    friend N0 N668
+    friend N0 N669
+    friend N0 N670
+    friend N0 N671
+    friend N0 N672
+    friend N0 N673
+    friend N0 N674
+    friend N0 N675
+    friend N0 N676
+    friend N0 N677
+    friend N0 N678
+    friend N0 N679
+    friend N0 N680
+    friend N0 N681
+    friend N0 N682
+    friend N0 N683
+    friend N0 N684
+    friend N0 N685
+    friend N0 N686
+    friend N0 N687
+    friend N0 N688
+    friend N0 N689
+    friend N0 N690
+    friend N0 N691
+    friend N0 N692
+    friend N0 N693
+    friend N0 N694
+    friend N0 N695
+    friend N0 N696
+    friend N0 N697
+    friend N0 N698
+    friend N0 N699
+    friend N0 N700
+    friend N0 N701
+    friend N0 N702
+    friend N0 N703
+    friend N0 N704
+    friend N0 N705
+    friend N0 N706
+    friend N0 N707
+    friend N0 N708
+    friend N0 N709
+    friend N0 N710
+    friend N0 N711
+    friend N0 N712
+    friend N0 N713
+    friend N0 N714
+    friend N0 N715
+    friend N0 N716
+    friend N0 N717
+    friend N0 N718
+    friend N0 N719
+    friend N0 N720
+    friend N0 N721
+    friend N0 N722
+    friend N0 N723
+    friend N0 N724
+    friend N0 N725
+    friend N0 N726
+    friend N0 N727
+    friend N0 N728
+    friend N0 N729
+    friend N0 N730
+    friend N0 N731
+    friend N0 N732
+    friend N0 N733
+    friend N0 N734
+    friend N0 N735
+    friend N0 N736
+    friend N0 N737
+    friend N0 N738
+    friend N0 N739
+    friend N0 N740
+    friend N0 N741
+    friend N0 N742
+    friend N0 N743
+    friend N0 N744
+    friend N0 N745
+    friend N0 N746
+    friend N0 N747
+    friend N0 N748
+    friend N0 N749
+    friend N0 N750
+    friend N0 N751
+    friend N0 N752
+    friend N0 N753
+    friend N0 N754
+    friend N0 N755
+    friend N0 N756
+    friend N0 N757
+    friend N0 N758
+    friend N0 N759
+    friend N0 N760
+    friend N0 N761
+    friend N0 N762
+    friend N0 N763
+    friend N0 N764
+    friend N0 N765
+    friend N0 N766
+    friend N0 N767
+    friend N0 N768
+    friend N0 N769
+    friend N0 N770
+    friend N0 N771
+    friend N0 N772
+    friend N0 N773
+    friend N0 N774
+    friend N0 N775
+    friend N0 N776
+    friend N0 N777
+    friend N0 N778
+    friend N0 N779
+    friend N0 N780
+    friend N0 N781
+    friend N0 N782
+    friend N0 N783
+    friend N0 N784
+    friend N0 N785
+    friend N0 N786
+    friend N0 N787
+    friend N0 N788
+    friend N0 N789
+    friend N0 N790
+    friend N0 N791
+    friend N0 N792
+    friend N0 N793
+    friend N0 N794
+    friend N0 N795
+    friend N0 N796
+    friend N0 N797
+    friend N0 N798
+    friend N0 N799
+    friend N0 N800
+    friend N0 N801
+    friend N0 N802
+    friend N0 N803
+    friend N0 N804
+    friend N0 N805
+    friend N0 N806
+    friend N0 N807
+    friend N0 N808
+    friend N0 N809
+    friend N0 N810
+    friend N0 N811
+    friend N0 N812
+    friend N0 N813
+    friend N0 N814
+    friend N0 N815
+    friend N0 N816
+    friend N0 N817
+    friend N0 N818
+    friend N0 N819
+    friend N0 N820
+    friend N0 N821
+    friend N0 N822
+    friend N0 N823
+    friend N0 N824
+    friend N0 N825
+    friend N0 N826
+    friend N0 N827
+    friend N0 N828
+    friend N0 N829
+    friend N0 N830
+    friend N0 N831
+    friend N0 N832
+    friend N0 N833
+    friend N0 N834
+    friend N0 N835
+    friend N0 N836
+    friend N0 N837
+    friend N0 N838
+    friend N0 N839
+    friend N0 N840
+    friend N0 N841
+    friend N0 N842
+    friend N0 N843
+    friend N0 N844
+    friend N0 N845
+    friend N0 N846
+    friend N0 N847
+    friend N0 N848
+    friend N0 N849
+    friend N0 N850
+    friend N0 N851
+    friend N0 N852
+    friend N0 N853
+    friend N0 N854
+    friend N0 N855
+    friend N0 N856
+    friend N0 N857
+    friend N0 N858
+    friend N0 N859
+    friend N0 N860
+    friend N0 N861
+    friend N0 N862
+    friend N0 N863
+    friend N0 N864
+    friend N0 N865
+    friend N0 N866
+    friend N0 N867
+    friend N0 N868
+    friend N0 N869
+    friend N0 N870
+    friend N0 N871
+    friend N0 N872
+    friend N0 N873
+    friend N0 N874
+    friend N0 N875
+    friend N0 N876
+    friend N0 N877
+    friend N0 N878
+    friend N0 N879
+    friend N0 N880
+    friend N0 N881
+    friend N0 N882
+    friend N0 N883
+    friend N0 N884
+    friend N0 N885
+    friend N0 N886
+    friend N0 N887
+    friend N0 N888
+    friend N0 N889
+    friend N0 N890
+    friend N0 N891
+    friend N0 N892
+    friend N0 N893
+    friend N0 N894
+    friend N0 N895
+    friend N0 N896
+    friend N0 N897
+    friend N0 N898
+    friend N0 N899
+    friend N0 N900
+    friend N0 N901
+    friend N0 N902
+    friend N0 N903
+    friend N0 N904
+    friend N0 N905
+    friend N0 N906
+    friend N0 N907
+    friend N0 N908
+    friend N0 N909
+    friend N0 N910
+    friend N0 N911
+    friend N0 N912
+    friend N0 N913
+    friend N0 N914
+    friend N0 N915
+    friend N0 N916
+    friend N0 N917
+    friend N0 N918
+    friend N0 N919
+    friend N0 N920
+    friend N0 N921
+    friend N0 N922
+    friend N0 N923
+    friend N0 N924
+    friend N0 N925
+    friend N0 N926
+    friend N0 N927
+    friend N0 N928
+    friend N0 N929
+    friend N0 N930
+    friend N0 N931
+    friend N0 N932
+    friend N0 N933
+    friend N0 N934
+    friend N0 N935
+    friend N0 N936
+    friend N0 N937
+    friend N0 N938
+    friend N0 N939
+    friend N0 N940
+    friend N0 N941
+    friend N0 N942
+    friend N0 N943
+    friend N0 N944
+    friend N0 N945
+    friend N0 N946
+    friend N0 N947
+    friend N0 N948
+    friend N0 N949
+    friend N0 N950
+    friend N0 N951
+    friend N0 N952
+    friend N0 N953
+    friend N0 N954
+    friend N0 N955
+    friend N0 N956
+    friend N0 N957
+    friend N0 N958
+    friend N0 N959
+    friend N0 N960
+    friend N0 N961
+    friend N0 N962
+    friend N0 N963
+    friend N0 N964
+    friend N0 N965
+    friend N0 N966
+    friend N0 N967
+    friend N0 N968
+    friend N0 N969
+    friend N0 N970
+    friend N0 N971
+    friend N0 N972
+    friend N0 N973
+    friend N0 N974
+    friend N0 N975
+    friend N0 N976
+    friend N0 N977
+    friend N0 N978
+    friend N0 N979
+    friend N0 N980
+    friend N0 N981
+    friend N0 N982
+    friend N0 N983
+    friend N0 N984
+    friend N0 N985
+    friend N0 N986
+    friend N0 N987
+    friend N0 N988
+    friend N0 N989
+    friend N0 N990
+    friend N0 N991
+    friend N0 N992
+    friend N0 N993
+    friend N0 N994
+    friend N0 N995
+    friend N0 N996
+    friend N0 N997
+    friend N0 N998
+    friend N0 N999
+  }
+}
