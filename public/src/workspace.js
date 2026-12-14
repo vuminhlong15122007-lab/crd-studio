@@ -1,8 +1,20 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),api=window.CRDWorkspaceAPI,storageKey='crd-studio-draft-v1';let model=null,ready=false,savedDraft=null,timer;
 try{const raw=localStorage.getItem(storageKey);if(raw){const item=JSON.parse(raw);if(typeof item.source==='string'&&item.source!==api.source)savedDraft=item}}catch{}
-function saveDraft(source){if(api.cloudDocument)return;try{localStorage.setItem(storageKey,JSON.stringify({source,updated:Date.now()}));$('draft-state').textContent='Bản nháp đã lưu'}catch{$('draft-state').textContent='Không thể lưu bản nháp'}}
-function refreshProject(source){const m=source.match(/\bdiagram\s+"((?:\\.|[^"\\])*)"/);let title='Sơ đồ mới';if(m)try{title=JSON.parse('"'+m[1]+'"')}catch{}$('project-name').textContent=title;document.title=title+' · CRD Studio'}
+let libraryName=''
+window.addEventListener('crd:document',()=>{libraryName='';clearTimeout(timer)})
+window.addEventListener('crd:cloud-open',()=>{libraryName='';clearTimeout(timer)})
+window.addEventListener('crd:library-name',e=>{
+ libraryName=e.detail||''
+ refreshProject(api.source)
+ if(libraryName&&!api.cloudDocument&&!api.dirty){
+  clearTimeout(timer)
+  if(ready)saveDraft(api.source)
+  $('draft-state').textContent='Đã lưu trên thiết bị'
+ }
+})
+function saveDraft(source){if(api.cloudDocument)return;try{localStorage.setItem(storageKey,JSON.stringify({source,updated:Date.now()}));$('draft-state').textContent=libraryName&&api.dirty?'Có thay đổi chưa lưu':'Đã lưu bản nháp'}catch{$('draft-state').textContent='Không thể lưu bản nháp'}}
+function refreshProject(source){const m=source.match(/\bdiagram\s+"((?:\\.|[^"\\])*)"/);let title='Sơ đồ mới';if(m)try{title=JSON.parse('"'+m[1]+'"')}catch{}$('project-name').title=title;$('project-name').textContent=libraryName||title;document.title=(libraryName||title)+' · CRD Studio'}
 window.addEventListener('crd:changed',event=>{refreshProject(event.detail);clearTimeout(timer);if(api.cloudDocument){$('draft-state').textContent=api.dirty?'Chưa lưu lên đám mây':'Đã mở từ đám mây';return}if(!ready)return;$('draft-state').textContent='Đang lưu bản nháp…';clearTimeout(timer);timer=setTimeout(()=>saveDraft(event.detail),600)});
 window.addEventListener('crd:saved',()=>{$('draft-state').textContent='Đã lưu tệp';saveDraft(api.source);$('draft-state').textContent='Đã lưu tệp'});
 const aliasesOf=node=>[node.options?.real,...(node.options?.alias||'').split('\n')].filter(Boolean)
@@ -104,7 +116,7 @@ search.addEventListener('keydown',e=>{
  if(e.key==='Enter')pick(active)
  else{active=(active+matches.length+(e.key==='ArrowDown'?1:-1))%matches.length;highlightLookup()}
 })
-$('new').onclick=()=>{if(api.replace('diagram "Sơ đồ mới" {\n  characters {\n  }\n\n  organizations {\n  }\n\n  relationships {\n  }\n}\n')){search.value='';saveDraft(api.source)}};document.addEventListener('keydown',e=>{if(document.getElementById('cloud-dialog')?.open)return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();api.build()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search.focus()}});
+$('new').onclick=()=>{if(api.replace('diagram "Sơ đồ mới" {\n  characters {\n  }\n\n  organizations {\n  }\n\n  relationships {\n  }\n}\n')){search.value='';saveDraft(api.source)}};document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();$('save-current').click()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();api.build()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search.focus()}});
 const splitter=$('splitter');function resize(clientX){const percent=Math.max(25,Math.min(48,(clientX-document.querySelector(".editor").getBoundingClientRect().left)/window.innerWidth*100));document.documentElement.style.setProperty('--editor-width',percent+'%')}splitter.addEventListener('pointerdown',e=>{splitter.setPointerCapture(e.pointerId);resize(e.clientX)});splitter.addEventListener('pointermove',e=>{if(splitter.hasPointerCapture(e.pointerId))resize(e.clientX)});splitter.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const current=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--editor-width'));document.documentElement.style.setProperty('--editor-width',Math.max(25,Math.min(48,current+(e.key==='ArrowLeft'?-2:2)))+'%')}});
 if(savedDraft){const banner=document.createElement('div');banner.className='recovery';banner.setAttribute('role','status');const message=document.createElement('span');message.textContent='Có bản nháp từ lần làm việc trước.';const restore=document.createElement('button');restore.textContent='Khôi phục';restore.onclick=()=>{ready=true;if(api.replace(savedDraft.source)){banner.remove();saveDraft(api.source)}};const dismiss=document.createElement('button');dismiss.textContent='Bỏ qua';dismiss.onclick=()=>{ready=true;banner.remove();saveDraft(api.source)};banner.append(message,restore,dismiss);document.querySelector('.editor').prepend(banner)}else ready=true;
 refreshProject(api.source);if(api.current)window.dispatchEvent(new CustomEvent('crd:built',{detail:api.current}));if(ready&&api.source)saveDraft(api.source)

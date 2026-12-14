@@ -6,7 +6,7 @@ for(const [,name] of index.matchAll(/(?:src|href)="([^"]+)"/g))assert.ok(read(na
 for(const file of fs.readdirSync(root,{recursive:true})){
  const name=file.replaceAll('\\','/')
  if(fs.statSync(path.join(root,file)).isDirectory())continue
- assert.match(name,/^(?:index\.html|studio\.(?:webmanifest|svg)|(?:styles|explore|studio-ui|cloud|forms|workbench)\.css|(?:examples|sw)\.js|src\/[a-z-]+\.js|samples\/[\w-]+\.txt)$/)
+ assert.match(name,/^(?:index\.html|studio\.(?:webmanifest|svg)|(?:styles|explore|studio-ui|cloud|forms|workbench|projects|card-ui)\.css|(?:examples|sw)\.js|src\/[a-z-]+\.js|samples\/[\w-]+\.txt)$/)
  if(name.endsWith('.js'))new vm.Script(read(name),{filename:name})
 }
 require('./public/examples.js')

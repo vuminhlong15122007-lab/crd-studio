@@ -20,12 +20,38 @@ for(const [id,[title,path]] of Object.entries(controls)){
 }
 header.before(q('.searchbox'))
 header.prepend(q('.export-menu'))
-q('.export-menu .menu').prepend($('save'))
+q('.save-list').append($('cloud-quick-save'),$('save'))
 $('save').textContent='Tải tệp .crd'
 q('.export-menu summary').innerHTML=icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'Xuất'
+$('cloud-quick-save').textContent='Lưu lên đám mây'
+$('projects-toggle').insertAdjacentHTML('afterbegin',icon('M3 6h7l2 2h9v12H3zM3 11h18'))
+function updateSave(){
+ $('save-current').textContent=api.cloudDocument?'Lưu đám mây':'Lưu trên máy'
+}
+for(const type of ['crd:cloud-open','crd:cloud-saved','crd:document','crd:local-saved'])window.addEventListener(type,updateSave)
+updateSave()
+$('save-current').onclick=()=>$(api.cloudDocument?'cloud-quick-save':'save-local').click()
+document.addEventListener('click',e=>{
+ for(const menu of [$('save-options'),q('.export-menu')]){
+  if(!menu.contains(e.target)||e.target.closest('button'))menu.open=false
+ }
+})
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')for(const menu of [$('save-options'),q('.export-menu')])menu.open=false
+})
 $('cloud-quick-save').insertAdjacentHTML('afterbegin',icon('M6 18a5 5 0 0 1 0-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9M12 21V11m-4 4 4-4 4 4'))
 q('.preview-actions').append(q('.history'),$('layer-menu'),$('add-person'))
-q('.arrange').prepend($('move-cards'))
+const tools=q('.arrange'), toolbar=q('.preview-heading'), wrap=q('.canvas-wrap')
+tools.prepend($('move-cards'))
+const placeTools=()=>{
+ const compact=toolbar.clientWidth>1000&&!document.body.classList.contains('map-expanded')
+ if(compact===wrap.classList.contains('compact-tools'))return
+ wrap.classList.toggle('compact-tools',compact)
+ if(compact)q('.preview-actions').before(tools)
+ else q('.canvas-top').prepend(tools)
+}
+new ResizeObserver(placeTools).observe(toolbar)
+placeTools()
 q('.inspector').append($('graph-count'))
 q('.canvas-wrap').append($('move-notice'))
 q('.layer-pop').append(q('.route-choice'))
@@ -101,7 +127,11 @@ function review(){
 new MutationObserver(review).observe($('diagnostics'),{childList:true,subtree:true})
 review()
 let org=false, model, visible=[], counts, selected
-const roster=$('roster')
+const roster=$('roster'),directoryFilter=$('directory-filter')
+const normalizeTerm=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
+directoryFilter.oninput=()=>list()
+directoryFilter.onkeydown=e=>{if(e.key==='Enter')roster.querySelector('button')?.click()}
+
 function highlight(id){
  selected=id
  for(const row of roster.children)row.classList.toggle('chosen',row.dataset.key===id)
@@ -112,7 +142,9 @@ function list(){
  $('create-entry').textContent=org?'＋ Thêm tổ chức':'＋ Thêm nhân vật'
  roster.replaceChildren()
  visible=(model?.nodes||[]).filter(n=>n.kind!=='gap'&&(['organization','branch'].includes(n.kind)===org))
- if(!visible.length)roster.textContent=org?'Chưa có tổ chức':'Chưa có nhân vật'
+ const term=normalizeTerm(directoryFilter.value.trim())
+ if(term)visible=visible.filter(n=>normalizeTerm([n.id,n.name,n.options?.alias,n.options?.real,n.options?.title].join(' ')).includes(term))
+ if(!visible.length)roster.textContent=term?'Không tìm thấy kết quả':org?'Chưa có tổ chức':'Chưa có nhân vật'
  appendPage(0)
  roster.scrollTop=0
 }
@@ -121,8 +153,13 @@ function appendPage(start){
  for(const node of visible.slice(start,start+80)){
   const row=document.createElement('button'), label=node.name||'Chưa rõ tên'
   row.dataset.key=node.id
+  row.classList.toggle('chosen',selected===node.id)
   const avatar=document.createElement('span'),title=document.createElement('strong'),count=document.createElement('small')
   avatar.textContent=org?'◇':label.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(-2).join('').toUpperCase()
+  const palette=['#dcefe9','#e5ecfa','#f8ecdc','#eee7f5']
+  const index=Array.from(node.id).reduce((a,c)=>((a*31+c.codePointAt(0))>>>0),0)%4
+  avatar.style.background=palette[index]
+  avatar.style.color=['#116e63','#48618e','#865b32','#735b8a'][index]
   const portrait=api.current?.layout.all.get(node.id)?.portrait
   if(typeof portrait==='string'&&portrait.startsWith('data:image/')){
    const img=new Image();img.alt='';img.src=portrait;avatar.replaceChildren(img)
@@ -146,8 +183,8 @@ function appendPage(start){
  }
  roster.append(fragment)
 }
-$('people-filter').onclick=()=>{org=false;list()}
-$('org-filter').onclick=()=>{org=true;list()}
+$('people-filter').onclick=()=>{org=false;directoryFilter.value='';list()}
+$('org-filter').onclick=()=>{org=true;directoryFilter.value='';list()}
 $('create-entry').onclick=()=>$(org?'add-organization':'add-person').click()
 const empty=document.createElement('button')
 empty.id='first-person';empty.textContent='＋ Thêm nhân vật đầu tiên'
@@ -156,6 +193,9 @@ empty.hidden=true;q('.canvas-wrap').append(empty)
 function update(result){
  if(!result||result.model===model)return
  model=result.model
+ const people=model.nodes.filter(n=>['character','unknown'].includes(n.kind)).length
+ $('people-filter').textContent='Nhân vật · '+people
+ $('org-filter').textContent='Tổ chức · '+model.nodes.filter(n=>['organization','branch'].includes(n.kind)).length
  counts=new Map()
  for(const e of model.edges)for(const id of [...e.from,...e.to])counts.set(id,(counts.get(id)||0)+1)
  empty.hidden=model.nodes.length>0
@@ -164,7 +204,8 @@ function update(result){
 $('diagnostics').addEventListener('click',e=>{
  if(mobile.matches&&e.target.closest('button')?.textContent.includes('W03'))show('')
 },true)
-window.addEventListener('crd:document',()=>{org=false;show(mobile.matches?'':'directory')})
+window.addEventListener('crd:document',()=>{selected=null;directoryFilter.value='';org=false;show(mobile.matches?'':'directory')})
+window.addEventListener('crd:cloud-open',()=>{org=false;selected=null;directoryFilter.value='';show(mobile.matches?'':'directory')})
 window.addEventListener('crd:built',e=>update(e.detail))
 update(api.current)
 })()

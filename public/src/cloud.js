@@ -99,7 +99,7 @@
   return readingSession
  }
  function updateTrigger() {
-  trigger.textContent = account ? 'Dự án' : 'Đăng nhập'
+  trigger.textContent = account ? 'Đám mây' : 'Đăng nhập'
   trigger.setAttribute('aria-haspopup', 'dialog')
   trigger.setAttribute('aria-controls', dialog.id)
   trigger.title = account ? 'Dự án đám mây · ' + account.username : 'Đăng nhập để lưu dự án'
@@ -276,6 +276,7 @@
    }
    if (await editor.openSnapshot(latest.data)) {
     active = { id: latest.id, name: latest.name, version: latest.version }
+    window.dispatchEvent(new CustomEvent('crd:library-name',{detail:active.name}))
     renderProjects()
     displayStatus()
     dialog.close()
@@ -320,6 +321,7 @@
    if (revision === documentRevision) {
     active = updated
     editor.markSaved?.(data)
+    window.dispatchEvent(new CustomEvent('crd:library-name',{detail:active.name}))
    }
    projects = [updated, ...projects.filter(item => item.id !== saved.id)]
    if (!direct && !projectsLoaded) {
@@ -456,6 +458,7 @@
    return find('save')
   }, 'Đang xóa dự án…')
  })
+ window.addEventListener('crd:local-saved',()=>{active=null;documentRevision++})
  window.addEventListener('crd:document', () => {
   documentRevision++
   active = null

@@ -1,0 +1,22 @@
+/* Presentation only. The diagram model and exported SVG remain unchanged. */
+#canvas [data-ui-card="true"] > rect:first-of-type {
+ fill: #fff;
+ stroke: #c8d6dc;
+ stroke-width: 1.4;
+}
+#canvas [data-ui-card="true"] > [data-node-text="name"] {
+ fill: #203a45;
+ font-weight: 650;
+}
+#canvas [data-ui-card="true"] > .ui-card-avatar,
+#canvas [data-ui-card="true"] > .ui-card-initials {
+ pointer-events: none;
+}
+#canvas [data-ui-card="true"].selected > rect:first-of-type {
+ stroke: #11a884;
+ stroke-width: 4;
+}
+#canvas [data-ui-card="true"].neighbor > rect:first-of-type {
+ stroke: #73b79f;
+ stroke-width: 2.5;
+}
