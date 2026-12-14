@@ -80,7 +80,14 @@ function show(view){
  document.body.dataset.panel=view
  for(const [key,id] of Object.entries(panes))$(id).setAttribute('aria-pressed',String(view===key))
  document.body.dataset.tab=view==='code'?'editor':'preview'
- if(view==='code')$('code').focus()
+ if(view==='code'){
+  const editor=$('code')
+  editor.focus()
+  if(editor.dataset.changedRow){
+   editor.scrollTop=Math.max(0,(Number(editor.dataset.changedRow)-4)*parseFloat(getComputedStyle(editor).lineHeight))
+   delete editor.dataset.changedRow
+  }
+ }
  if(mobile.matches&&view==='')$('fit').click()
 }
 for(const [key,id] of Object.entries(panes))$(id).onclick=()=>show(document.body.dataset.panel===key?'':key)

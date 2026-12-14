@@ -1,5 +1,5 @@
 // Only the application shell is cached. Drafts never enter the request path.
-const version='crd-studio-web-69a2010a9e06'
+const version='crd-studio-web-a7b4f5b908bf'
 const shell=['./','./index.html','./styles.css','./studio-ui.css','./cloud.css','./forms.css','./workbench.css','./projects.css','./card-ui.css','./explore.css','./studio.svg','./studio.webmanifest','./examples.js',
  ...['language','layout','compile','editor','manual','cloud-api','cloud','studio','projects','card-ui','workspace','explore','export','svg'].map(f=>'./src/'+f+'.js')]
 const assets=new Set(shell.map(name=>new URL(name,self.location).href))

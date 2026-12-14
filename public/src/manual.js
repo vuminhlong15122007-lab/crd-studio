@@ -328,6 +328,7 @@ function commit(result,route,remove=false){
   points:previous.points,marks:previous.marks.map(m=>[m.kind,m.x,m.y])
  },route))
  save(result.model.title,store)
+ api.syncLayoutSource()
  selected=index
  drawHandles()
 }

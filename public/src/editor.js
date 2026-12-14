@@ -892,6 +892,57 @@ function positionControls(){
  $('auto-position').disabled=!positions.size
  viewport.classList.toggle('movable',$('move-cards').getAttribute('aria-pressed')==='true')
 }
+// Reserved comment records keep the semantic blocks compatible with older readers.
+const layoutRecord=/\n# @crd\.(position|route) ([^\r\n]*)/g
+let hasLayoutRecords=false
+window.addEventListener('crd:document',()=>{hasLayoutRecords=false;delete code.dataset.changedRow})
+code.addEventListener('input',()=>delete code.dataset.changedRow)
+function readLayout(source,result){
+ const positions=[],routes=[]
+ let found=false
+ for(const [,type,json] of source.matchAll(layoutRecord)){
+  found=true
+  const item=JSON.parse(json)
+  if(!Array.isArray(item)||typeof item[0]!=='string')throw Error('Invalid layout record')
+  if(type==='route')routes.push(item)
+  else if(Array.isArray(item[1])&&item[1].length===2&&item[1].every(n=>Number.isFinite(n)&&Math.abs(n)<1e7)){
+   if(result.layout.all.has(item[0]))positions.push(item)
+  }else throw Error('Invalid position')
+ }
+ const cleared=hasLayoutRecords&&!found&&!importedLayout
+ hasLayoutRecords=found
+ return found||cleared?{positions,routes}:null
+}
+function syncLayoutSource(){
+ if(!current||code.value!==validSource)return
+ const routes=window.CRDManual?.snapshot(current)||[]
+ const base=validSource.replace(layoutRecord,'')
+ const footer=[...Array.from(positions,item=>'\n# @crd.position '+JSON.stringify(item)),
+  ...routes.map(item=>'\n# @crd.route '+JSON.stringify(item))].join('')
+ const source=base+footer
+ if(source===validSource)return
+ const row=base.split('\n').length
+ // Only update the generated tail on ordinary drags. Never compile or reroute here.
+ const ast=current.ast
+ if(validSource.startsWith(base)&&ast.lines.length>=row){
+  ast.lines.length=row
+  ast.comments=ast.comments.filter(c=>c.line<=row)
+  for(const raw of footer.split('\n').slice(1)){
+   const line=ast.lines.length+1
+   ast.lines.push({line,raw,tokens:[]})
+   ast.comments.push({line,column:1,raw,text:raw.slice(1)})
+  }
+  ast.source=source
+ }else current.ast=CRD.language(source).ast
+ autoDiagram.ast=current.ast
+ code.value=validSource=source
+ hasLayoutRecords=!!footer
+ dirty=true
+ numbers()
+ code.dataset.changedRow=String(row+1)
+ code.scrollTop=code.scrollHeight
+ window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}))
+}
 function initializePositions(result,source){
  stopDrag();$('move-notice').hidden=true
  const edited=pendingEdit?.source===source
@@ -902,7 +953,7 @@ function initializePositions(result,source){
  for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619)
  positionKey=['crd-layout-v1',hash,source.length,result.layout.view,$('thorough').checked,...[...collapsed].sort()].join(':')
  try{
-  const imported=importedLayout?.source===source?importedLayout:null
+  const imported=readLayout(source,result)??(importedLayout?.source===source?importedLayout:null)
   if(imported)window.CRDManual?.loadSnapshot(result.model.title,imported.routes)
   const saved=imported?JSON.stringify(imported.positions):cloudDocument?null:localStorage.getItem(positionKey)
 
@@ -911,7 +962,7 @@ function initializePositions(result,source){
    result=CRD.positionDiagram(result,offsets)
    positions=result.correctedOffsets||offsets
    if(!cloudDocument&&result.correctedOffsets)localStorage.setItem(positionKey,JSON.stringify([...positions]))
-  }else if(previous?.size){
+  }else if(!imported&&previous?.size){
    const valid=new Map([...previous].filter(([id])=>result.layout.all.has(id)))
    if(valid.size){
     result=CRD.positionDiagram(result,valid)
@@ -942,6 +993,7 @@ function setPositions(next,remember=true){
   renderDiagnostics(result,[...validSource.matchAll(/data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+/g)].map(m=>m[0]))
   window.dispatchEvent(new CustomEvent('crd:built',{detail:result}))
   try{
+   syncLayoutSource()
    markLayoutChanged()
    if(cloudDocument)return true
    if(positions.size)localStorage.setItem(positionKey,JSON.stringify([...positions]))
@@ -1609,8 +1661,15 @@ function applySourceChange(offset,end,insert,row){
   code.setRangeText(insert,offset,end,'end');code.dispatchEvent(new Event('input',{bubbles:true}))
  }
  code.scrollTop=Math.max(0,(row-4)*parseFloat(getComputedStyle(code).lineHeight))
- pendingEdit={source:code.value}
- return build()
+ code.dataset.changedRow=String(row)
+ const source=code.value
+ pendingEdit={source}
+ return build().then(()=>{
+  if(validSource===source&&code.value===source&&hasLayoutRecords){
+   syncLayoutSource()
+   code.dataset.changedRow=String(row)
+  }
+ })
 }
 const personDialog=$('person-dialog')
 const personKind=$('person-kind')
@@ -2200,7 +2259,7 @@ async function openSnapshot(data,{local=false}={}){
  try{await build();return incoming===importedLayout&&code.value===data.source}
  finally{if(importedLayout===incoming)importedLayout=null}
 }
-window.CRDWorkspaceAPI={snapshot,openSnapshot,markLocalSaved(data){if(data.source!==code.value)return;cloudDocument=false;dirty=false;window.dispatchEvent(new Event('crd:local-saved'));$('draft-state').textContent='Đã lưu trên thiết bị'},get cloudDocument(){return cloudDocument},markSaved(data){cloudDocument=true;window.dispatchEvent(new Event('crd:cloud-saved'));if(data.source===code.value){dirty=false;$('draft-state').textContent='Đã lưu lên đám mây'}},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const target=nodeElements(id)[0];if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(select&&atFit()&&scale>=.82&&current.layout.boxes.length<=7)return true;const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
+window.CRDWorkspaceAPI={syncLayoutSource,snapshot,openSnapshot,markLocalSaved(data){if(data.source!==code.value)return;cloudDocument=false;dirty=false;window.dispatchEvent(new Event('crd:local-saved'));$('draft-state').textContent='Đã lưu trên thiết bị'},get cloudDocument(){return cloudDocument},markSaved(data){cloudDocument=true;window.dispatchEvent(new Event('crd:cloud-saved'));if(data.source===code.value){dirty=false;$('draft-state').textContent='Đã lưu lên đám mây'}},applyManualLayout,get current(){return current},get source(){return code.value},get dirty(){return dirty},replace(source,markDirty=true){if(!warnReplace())return false;clearTimeout(timer);window.dispatchEvent(new Event('crd:document'));code.value=source;dirty=markDirty;numbers();build();window.dispatchEvent(new CustomEvent('crd:changed',{detail:source}));return true},focus(id,{select=true}={}){if(choosingLocal&&select&&current?.plan.nodes.has(id)){drawLocal(id);return true}const target=nodeElements(id)[0];if(!target)return false;switchTab('preview');if(select)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(select&&atFit()&&scale>=.82&&current.layout.boxes.length<=7)return true;const box=target.getBBox(),vb=canvas.querySelector('svg').viewBox.baseVal;const matrix=target.getCTM();const center=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(matrix);
  const frame=current.layout.frames.some(f=>f.id===id)
  const height=viewport.clientHeight-(frame&&viewport.clientHeight>300?60:0)
  scale=frame?Math.min(1.1,(viewport.clientWidth-32)/box.width,(height-32)/box.height):Math.min(1.1,Math.max(scale,.88),(viewport.clientWidth-32)/box.width)
