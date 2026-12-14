@@ -607,7 +607,8 @@ function scheduleTransform(){
 function transform(){cancelAnimationFrame(transformFrame);transformFrame=0;oldSize={w:viewport.clientWidth,h:viewport.clientHeight};scheduleLandmarks();updateOverview();updateIndex();canvas.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';$('zoom-label').textContent=(scale<.01?(scale*100).toFixed(2):Math.round(scale*100))+'%'}
 function numbers(){const count=code.value.split('\n').length;if(lines.childNodes.length&&lines.dataset.count===String(count))return;lines.dataset.count=count;lines.textContent=Array.from({length:count},(_,i)=>i+1).join('\n');$('line-count').textContent=count+' dòng'}
 function warnReplace(){return !dirty||confirm('Mã đang có thay đổi chưa lưu. Bạn muốn thay nội dung?')}
-let cancelJob,buildWorker,validSettings
+let cancelJob,buildWorker,validSettings,openingDocument=true
+window.addEventListener('crd:document',()=>{openingDocument=true})
 function backgroundBuild(source,options,portraits){
  return new Promise((resolve,reject)=>{
   const job=revision
@@ -691,6 +692,38 @@ function markCrossing(button){
 }
 
 function renderDiagnostics(result,urls=[]){diagnostics.replaceChildren();for(const url of urls)if(portraitCache.get(url)===false){const warning=document.createElement('p');warning.textContent='W02 · Không giải mã được ảnh nhân vật. Sơ đồ giữ ô tên.';diagnostics.append(warning)}for(const d of result.diagnostics||[]){const button=document.createElement('button');button.type='button';button.textContent=(d.severity==='error'?'Lỗi ':'Cảnh báo ')+d.code+' · dòng '+d.line+' · cột '+d.column+' · '+d.message+' '+(d.hint||'');button.dataset.severity=d.severity;button.title=[d.excerpt,(d.ids||[]).join(', ')].join('\n');if(d.code==='W03'&&!d.failed){button.title=button.textContent;button.textContent=d.code+' · '+d.message.split(' · ')[0]+' · Xem vị trí'}button.onclick=()=>{const start=code.value.split('\n').slice(0,Math.max(0,d.line-1)).reduce((n,s)=>n+s.length+1,0);code.focus();code.setSelectionRange(start,start+(code.value.split('\n')[d.line-1]||'').length)};if(d.code==="W03"&&!d.failed)markCrossing(button);diagnostics.append(button)}}
+// Avoid parsing megabytes of base64 as XML and cloning the entire SVG tree.
+function parseDiagram(svg){
+ const images=[]
+ if(svg.length>250000)svg=svg.replace(/<image href="(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)"/g,(_,url)=>{
+  images.push(url)
+  return '<image data-photo-index="'+(images.length-1)+'"'
+ })
+ const doc=new DOMParser().parseFromString(svg,'image/svg+xml')
+ if(images.length)for(const image of doc.querySelectorAll('image[data-photo-index]')){
+  image.setAttribute('href',images[Number(image.getAttribute('data-photo-index'))])
+  image.removeAttribute('data-photo-index')
+ }
+ return doc
+}
+// A saved .crd can have manual offsets appended to an otherwise unchanged sample.
+async function sampleGeometry(source){
+ if(!CRD.sampleRoutes||!crypto.subtle||source.length<10000)return
+ const base=source.replace(layoutRecord,'')
+ if(base===examples[selectedExample])return routeSeeds.get(selectedExample)
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(base))
+ const hash=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+ const key=Object.keys(CRD.sampleRoutes).find(k=>CRD.sampleFiles[k]?.endsWith('-'+hash.slice(0,12)+'.txt'))
+ if(!key)return
+ let seed=routeSeeds.get(key)
+ if(!seed){
+  const response=await fetch(CRD.sampleRoutes[key])
+  if(!response.ok)return
+  seed=await response.json()
+  if(seed.sourceHash===hash)routeSeeds.set(key,seed)
+ }
+ return seed?.sourceHash===hash?seed:undefined
+}
 async function build(){
  clearTimeout(timer);timer=null
  cancelJob?.()
@@ -707,8 +740,11 @@ async function build(){
   state.textContent='Đang xếp sơ đồ lớn…'
   const options={reuse,view:$('view').value||undefined,thorough:$('thorough').checked,collapsed:[...collapsed]}
   try{
-   if(!options.view&&!options.collapsed.length&&source===examples[selectedExample]){
-    const seed=routeSeeds.get(selectedExample)
+   if(!options.view&&!options.collapsed.length){
+    let seed
+    if(source===examples[selectedExample])seed=routeSeeds.get(selectedExample)
+    else if(openingDocument||!reuse)seed=await sampleGeometry(source).catch(()=>null)
+    if(version!==revision||source!==code.value)return
     if(!options.thorough||seed?.thorough)options.routeSeed=seed
    }
    result=await backgroundBuild(source,options,new Set(urls.filter(url=>portraitCache.get(url))))
@@ -718,7 +754,7 @@ async function build(){
    document.body.dataset.engine='main'
   }
  }
- if(!result)result=await CRD.compileAsync(source,{previous:reuse?autoDiagram:null,measureText,view:$('view').value||undefined,thorough:$('thorough').checked,collapsed:[...collapsed],portraitUsable:(a,b)=>portraitCache.get(a)===true||portraitCache.get(b)===true},()=>version===revision&&source===code.value,()=>{state.textContent='Đang so sánh các cách xếp…'});if(!result||version!==revision||source!==code.value)return}catch(e){state.textContent='Không thể dựng sơ đồ. '+e.message;return}if(result.svg&&!result.diagnostics.some(d=>d.failed||d.severity==='error')){result=initializePositions(result,source);result=window.CRDManual?.restore(result)??result}renderDiagnostics(result,urls);if((result.diagnostics||[]).some(d=>d.severity==='error'||d.failed)||!result.svg){state.textContent=current?'Mã có lỗi. Đang giữ bản dựng hợp lệ gần nhất.':'Mã có lỗi. Chưa có sơ đồ.';return}const doc=new DOMParser().parseFromString(result.svg,'image/svg+xml');if(doc.querySelector('parsererror')){state.textContent='Không đọc được SVG đã dựng.';return}const anchor=current?.model.title===result.model.title?rememberView():null;canvas.replaceChildren(document.importNode(doc.documentElement,true));current=result;validSettings=settings;validSource=code.value;state.textContent='Đã dựng sơ đồ.'; $('graph-count').title=result.layout.audit.crossings.length+' giao cắt · '+(result.layout.audit.segments-result.layout.routes.length)+' góc gấp';renderFrames();restoreView(anchor);window.dispatchEvent(new CustomEvent('crd:built',{detail:result}))}
+ if(!result)result=await CRD.compileAsync(source,{previous:reuse?autoDiagram:null,measureText,view:$('view').value||undefined,thorough:$('thorough').checked,collapsed:[...collapsed],portraitUsable:(a,b)=>portraitCache.get(a)===true||portraitCache.get(b)===true},()=>version===revision&&source===code.value,()=>{state.textContent='Đang so sánh các cách xếp…'});if(!result||version!==revision||source!==code.value)return}catch(e){state.textContent='Không thể dựng sơ đồ. '+e.message;return}if(result.svg&&!result.diagnostics.some(d=>d.failed||d.severity==='error')){result=initializePositions(result,source);result=window.CRDManual?.restore(result)??result}renderDiagnostics(result,urls);if((result.diagnostics||[]).some(d=>d.severity==='error'||d.failed)||!result.svg){state.textContent=current?'Mã có lỗi. Đang giữ bản dựng hợp lệ gần nhất.':'Mã có lỗi. Chưa có sơ đồ.';return}const doc=parseDiagram(result.svg);if(doc.querySelector('parsererror')){state.textContent='Không đọc được SVG đã dựng.';return}const anchor=current?.model.title===result.model.title?rememberView():null;canvas.replaceChildren(doc.documentElement);current=result;openingDocument=false;validSettings=settings;validSource=code.value;state.textContent='Đã dựng sơ đồ.'; $('graph-count').title=result.layout.audit.crossings.length+' giao cắt · '+(result.layout.audit.segments-result.layout.routes.length)+' góc gấp';renderFrames();restoreView(anchor);window.dispatchEvent(new CustomEvent('crd:built',{detail:result}))}
 function renderFrames(){
  const container=$('frames');container.replaceChildren();
  for(const n of current.model.nodes.filter(n=>n.kind==='organization'||n.kind==='branch')){
@@ -804,12 +840,12 @@ function fit(){
  fitted={x,y,scale}
  transform()
 }
-code.addEventListener('input',()=>{cancelJob?.();dirty=true;numbers();window.dispatchEvent(new CustomEvent('crd:changed',{detail:code.value}));clearTimeout(timer);if($('auto').checked){
+code.addEventListener('input',()=>{const busy=!!cancelJob;cancelJob?.();dirty=true;numbers();window.dispatchEvent(new CustomEvent('crd:changed',{detail:code.value}));clearTimeout(timer);if($('auto').checked){
  // Dispatch large embedded portraits before the browser lays out long source lines.
  if(code.value.length>1000000&&buildWorker){
   const token=timer=setTimeout(build,65)
   queueMicrotask(()=>{if(timer===token)build()})
- }else timer=setTimeout(build,45)
+ }else timer=setTimeout(build,buildWorker&&!busy?12:45)
 }});code.addEventListener('scroll',()=>lines.scrollTop=code.scrollTop);
 const routeSeeds=new Map()
 let sampleJob=0,selectedExample=''
@@ -935,7 +971,9 @@ function syncLayoutSource(){
   ast.source=source
  }else current.ast=CRD.language(source).ast
  autoDiagram.ast=current.ast
- code.value=validSource=source
+ if(validSource.startsWith(base))code.setRangeText(footer,base.length,validSource.length,'preserve')
+ else code.value=source
+ validSource=source
  hasLayoutRecords=!!footer
  dirty=true
  numbers()
@@ -979,14 +1017,14 @@ function setPositions(next,remember=true){
  try{
   let result=CRD.positionDiagram(autoDiagram,next)
   result=window.CRDManual?.restore(result)??result
-  const doc=new DOMParser().parseFromString(result.svg,'image/svg+xml')
+  const doc=parseDiagram(result.svg)
   if(doc.querySelector('parsererror'))throw Error('Không thể vẽ lại sơ đồ.')
   if(remember){
    positionHistory.push(positions)
    if(positionHistory.length>40)positionHistory.shift()
   }else positionHistory.pop()
   positions=result.correctedOffsets||next;current=result;$('move-notice').hidden=true
-  canvas.replaceChildren(document.importNode(doc.documentElement,true))
+  canvas.replaceChildren(doc.documentElement)
   smallView(canvas.querySelector('svg'),viewport.clientWidth,viewport.clientHeight)
   positionControls();transform()
   $('graph-count').title=result.layout.audit.crossings.length+' giao cắt'
@@ -2218,9 +2256,9 @@ canvas.onclick=e=>{const target=e.target.closest('[data-node-id],[data-edge-id],
 function applyManualLayout(result,installed=false){
  if(!current||result.model!==current.model||code.value!==validSource||result.layout.audit.errors.length)return false
  if(!installed){
-  const doc=new DOMParser().parseFromString(result.svg,'image/svg+xml')
+  const doc=parseDiagram(result.svg)
   if(doc.querySelector('parsererror'))return false
-  canvas.replaceChildren(document.importNode(doc.documentElement,true))
+  canvas.replaceChildren(doc.documentElement)
   smallView(canvas.querySelector('svg'),viewport.clientWidth,viewport.clientHeight)
  }
  current=result
