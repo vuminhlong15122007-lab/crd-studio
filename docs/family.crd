@@ -1,0 +1,20 @@
+diagram "Gia tộc họ Lâm" {
+  characters {
+    character A "Lâm Sơn"
+    character B "Tố Lan"
+    character C "Lâm Phong"
+    character D "Trần Yến"
+    character E "Minh Kha"
+    status A dead
+  }
+
+  organizations {
+  }
+
+  relationships {
+    marriage A B
+    biological (A, B) -> C
+    friend C D
+    friend C E
+  }
+}
